@@ -3,29 +3,29 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: front.go:935
+#: front.go:933
 msgid "\"state\" param doesn't match \"%s\" cookie."
 msgstr ""
 
-#: view/user.tmpl:114
+#: view/user.tmpl:115
 msgid "%[1]s is only allowed to have %[2]d player. You can override this limit since you're an admin."
 msgid_plural "%[1]s is allowed to have up to %[2]d players. You can override this limit since you're an admin."
 msgstr[0] ""
 msgstr[1] ""
 
-#: front.go:704
+#: front.go:702
 msgid "%s account unlinked."
 msgstr ""
 
-#: view/user.tmpl:131
+#: view/user.tmpl:132
 msgid "%s is allowed to have an unlimited number of players."
 msgstr ""
 
-#: view/user.tmpl:105
+#: view/user.tmpl:106
 msgid "%s is not allowed to add new players. You can override this limit since you're an admin."
 msgstr ""
 
-#: view/complete-registration.tmpl:115 view/complete-registration.tmpl:157 view/registration.tmpl:111 view/registration.tmpl:139 view/user.tmpl:177 view/user.tmpl:196
+#: view/complete-registration.tmpl:115 view/complete-registration.tmpl:157 view/registration.tmpl:111 view/registration.tmpl:139 view/user.tmpl:178 view/user.tmpl:197
 msgid "%s player name"
 msgstr ""
 
@@ -37,11 +37,11 @@ msgstr ""
 msgid "%s's Account"
 msgstr ""
 
-#: view/player.tmpl:91
+#: view/player.tmpl:76
 msgid "%s's Model"
 msgstr ""
 
-#: view/user.tmpl:58
+#: view/user.tmpl:59
 msgid "%s's players"
 msgstr ""
 
@@ -53,43 +53,43 @@ msgstr ""
 msgid "*Specify -1 to allow an unlimited number of players. Leave blank to use the default max number, which is %d."
 msgstr ""
 
-#: view/bans.tmpl:124 view/bans.tmpl:31
+#: view/ban-create.tmpl:59 view/bans.tmpl:31
 msgid "1 day"
 msgstr ""
 
-#: view/bans.tmpl:122 view/bans.tmpl:29
+#: view/ban-create.tmpl:57 view/bans.tmpl:29
 msgid "1 hour"
 msgstr ""
 
-#: view/bans.tmpl:128 view/bans.tmpl:35
+#: view/ban-create.tmpl:63 view/bans.tmpl:35
 msgid "1 month"
 msgstr ""
 
-#: view/bans.tmpl:126 view/bans.tmpl:33
+#: view/ban-create.tmpl:61 view/bans.tmpl:33
 msgid "1 week"
 msgstr ""
 
-#: view/bans.tmpl:131 view/bans.tmpl:38
+#: view/ban-create.tmpl:66 view/bans.tmpl:38
 msgid "1 year"
 msgstr ""
 
-#: view/bans.tmpl:127 view/bans.tmpl:34
+#: view/ban-create.tmpl:62 view/bans.tmpl:34
 msgid "2 weeks"
 msgstr ""
 
-#: view/bans.tmpl:125 view/bans.tmpl:32
+#: view/ban-create.tmpl:60 view/bans.tmpl:32
 msgid "3 days"
 msgstr ""
 
-#: view/bans.tmpl:129 view/bans.tmpl:36
+#: view/ban-create.tmpl:64 view/bans.tmpl:36
 msgid "3 months"
 msgstr ""
 
-#: view/bans.tmpl:123 view/bans.tmpl:30
+#: view/ban-create.tmpl:58 view/bans.tmpl:30
 msgid "6 hours"
 msgstr ""
 
-#: view/bans.tmpl:130 view/bans.tmpl:37
+#: view/ban-create.tmpl:65 view/bans.tmpl:37
 msgid "6 months"
 msgstr ""
 
@@ -109,23 +109,23 @@ msgstr ""
 msgid "A self-hosted API server for Minecraft"
 msgstr ""
 
+#: ban.go:79
+msgid "A skin or cape ban target must be a SHA-256 hash."
+msgstr ""
+
 #: ban.go:193
 msgid "A temporary ban must expire in the future."
 msgstr ""
 
-#: ban.go:79
-msgid "A texture ban target must be a SHA-256 hash."
-msgstr ""
-
-#: view/user.tmpl:305
+#: view/user.tmpl:306
 msgid "API Token"
 msgstr ""
 
-#: front.go:2416
+#: front.go:2303
 msgid "Account created."
 msgstr ""
 
-#: front.go:2571
+#: front.go:2458
 msgid "Account deleted"
 msgstr ""
 
@@ -133,11 +133,11 @@ msgstr ""
 msgid "Account is disabled"
 msgstr ""
 
-#: front.go:854
+#: front.go:852
 msgid "Account is disabled."
 msgstr ""
 
-#: view/user.tmpl:258
+#: view/user.tmpl:259
 msgid "Account settings"
 msgstr ""
 
@@ -165,15 +165,15 @@ msgstr ""
 msgid "Are you sure you want to delete the account “%s”? This action is irreversible."
 msgstr ""
 
-#: view/player.tmpl:373 view/user.tmpl:31
+#: view/player.tmpl:358 view/user.tmpl:32
 msgid "Are you sure you want to delete the player “%s”? This action is irreversible."
 msgstr ""
 
-#: view/user.tmpl:46
+#: view/user.tmpl:47
 msgid "Are you sure you want to unlink your %[1]s account? You will no longer be able to log in to your %[2]s account using %[1]s."
 msgstr ""
 
-#: view/user.tmpl:621
+#: view/user.tmpl:622
 msgid "Are you sure? This action is irreversible."
 msgstr ""
 
@@ -197,27 +197,27 @@ msgstr ""
 msgid "Bad Request"
 msgstr ""
 
-#: front.go:1332
+#: front.go:1219
 msgid "Ban created."
 msgstr ""
 
-#: view/player.tmpl:58
+#: view/player.tmpl:43
 msgid "Ban current cape"
 msgstr ""
 
-#: view/player.tmpl:45
+#: view/player.tmpl:38
 msgid "Ban current name"
 msgstr ""
 
-#: view/player.tmpl:51
+#: view/player.tmpl:40
 msgid "Ban current skin"
 msgstr ""
 
-#: api.go:1097
+#: api.go:1099
 msgid "Ban not found."
 msgstr ""
 
-#: view/player.tmpl:40
+#: view/player.tmpl:37
 msgid "Ban player"
 msgstr ""
 
@@ -225,11 +225,11 @@ msgstr ""
 msgid "Ban reason messages may not exceed %d characters."
 msgstr ""
 
-#: front.go:1397
+#: front.go:1280
 msgid "Ban removed."
 msgstr ""
 
-#: front.go:1377
+#: front.go:1260
 msgid "Ban updated."
 msgstr ""
 
@@ -241,19 +241,19 @@ msgstr ""
 msgid "Ban…"
 msgstr ""
 
-#: player.go:281 player.go:95 user.go:494 user.go:682 user.go:742
+#: player.go:285 player.go:99 user.go:494 user.go:682 user.go:742
 msgid "Caller cannot be null."
 msgstr ""
 
-#: view/user.tmpl:291
+#: view/user.tmpl:292
 msgid "Can be used instead of a password to sign in to Minecraft launchers."
 msgstr ""
 
-#: player.go:101
+#: player.go:105
 msgid "Can't create a player belonging to another user unless you're an admin."
 msgstr ""
 
-#: api.go:491
+#: api.go:493
 msgid "Can't create a user with OIDC identities without admin privileges."
 msgstr ""
 
@@ -261,11 +261,11 @@ msgstr ""
 msgid "Can't link an OIDC account for another user unless you're an admin."
 msgstr ""
 
-#: user.go:771 view/user.tmpl:231
+#: user.go:771 view/user.tmpl:232
 msgid "Can't remove the last linked OIDC account."
 msgstr ""
 
-#: player.go:144
+#: player.go:148
 msgid "Can't simultaneously import an existing player and choose a UUID."
 msgstr ""
 
@@ -277,11 +277,11 @@ msgstr ""
 msgid "Can't unlink an OIDC account for another user unless you're an admin."
 msgstr ""
 
-#: player.go:287
+#: player.go:291
 msgid "Can't update a player belonging to another user unless you're an admin."
 msgstr ""
 
-#: view/bans.tmpl:161 view/bans.tmpl:54
+#: view/ban-create.tmpl:82 view/bans.tmpl:54
 msgid "Cancel"
 msgstr ""
 
@@ -313,7 +313,7 @@ msgstr ""
 msgid "Cannot set a max player count without admin privileges."
 msgstr ""
 
-#: api.go:1222
+#: api.go:1224
 msgid "Cannot set both permanent and expiresAt."
 msgstr ""
 
@@ -321,19 +321,23 @@ msgstr ""
 msgid "Cannot set chat mode without admin privileges."
 msgstr ""
 
-#: view/bans.tmpl:146 view/player.tmpl:314
+#: view/ban-create.tmpl:11 view/player.tmpl:299
 msgid "Cape"
 msgstr ""
 
-#: view/bans.tmpl:73
+#: view/bans.tmpl:100
+msgid "Capes"
+msgstr ""
+
+#: view/ban-create.tmpl:7
 msgid "Category"
 msgstr ""
 
-#: front.go:1499 front.go:2022 front.go:2098
+#: front.go:1382 front.go:1909 front.go:1985
 msgid "Changes saved."
 msgstr ""
 
-#: player.go:292
+#: player.go:296
 msgid "Changing your player name is not allowed."
 msgstr ""
 
@@ -341,7 +345,7 @@ msgstr ""
 msgid "Chat"
 msgstr ""
 
-#: player.go:175 user.go:244
+#: player.go:179 user.go:244
 msgid "Choosing a UUID is not allowed."
 msgstr ""
 
@@ -349,7 +353,7 @@ msgstr ""
 msgid "Choosing a player name is not allowed."
 msgstr ""
 
-#: view/player.tmpl:302
+#: view/player.tmpl:287
 msgid "Classic"
 msgstr ""
 
@@ -377,7 +381,7 @@ msgstr ""
 msgid "Configuring your server"
 msgstr ""
 
-#: view/complete-registration.tmpl:143 view/registration.tmpl:129 view/user.tmpl:185
+#: view/complete-registration.tmpl:143 view/registration.tmpl:129 view/user.tmpl:186
 msgid "Continue"
 msgstr ""
 
@@ -385,27 +389,27 @@ msgstr ""
 msgid "Couldn't download a %[1]s from that URL: %[2]s"
 msgstr ""
 
-#: player.go:152 user.go:205
+#: player.go:156 user.go:205
 msgid "Couldn't find your account, maybe try again: %s"
 msgstr ""
 
-#: player.go:150 user.go:203
+#: player.go:154 user.go:203
 msgid "Couldn't verify your skin, maybe try again: %s"
 msgstr ""
 
-#: view/user.tmpl:139
+#: view/user.tmpl:140
 msgid "Create a new player"
 msgstr ""
 
-#: view/user.tmpl:141
+#: view/user.tmpl:142
 msgid "Create a new player with a random UUID:"
 msgstr ""
 
-#: view/user.tmpl:188
+#: view/user.tmpl:189
 msgid "Create a new player with the UUID of an existing %s player."
 msgstr ""
 
-#: view/user.tmpl:169
+#: view/user.tmpl:170
 msgid "Create a new player with the UUID of an existing %s player. Requires verification that you own the account."
 msgstr ""
 
@@ -413,23 +417,31 @@ msgstr ""
 msgid "Create a player"
 msgstr ""
 
-#: view/bans.tmpl:162 view/bans.tmpl:66 view/bans.tmpl:71
+#: view/ban-create.tmpl:4 view/ban-create.tmpl:83 view/bans.tmpl:66
 msgid "Create ban"
 msgstr ""
 
-#: view/challenge.tmpl:68 view/user.tmpl:163 view/user.tmpl:204
+#: view/challenge.tmpl:68 view/user.tmpl:164 view/user.tmpl:205
 msgid "Create player"
 msgstr ""
 
-#: player.go:164
+#: player.go:168
 msgid "Creating a new player is not allowed."
 msgstr ""
 
-#: view/player.tmpl:317
+#: view/player.tmpl:43
+msgid "Current cape"
+msgstr ""
+
+#: view/player.tmpl:302
 msgid "Current cape:"
 msgstr ""
 
-#: view/player.tmpl:267
+#: view/player.tmpl:40
+msgid "Current skin"
+msgstr ""
+
+#: view/player.tmpl:252
 msgid "Current skin:"
 msgstr ""
 
@@ -437,23 +449,23 @@ msgstr ""
 msgid "Custom ban reason IDs must be at least %d."
 msgstr ""
 
-#: view/bans.tmpl:132 view/bans.tmpl:39
+#: view/ban-create.tmpl:67 view/bans.tmpl:39
 msgid "Custom date"
 msgstr ""
 
-#: front.go:1039
+#: front.go:1037
 msgid "Custom reason"
 msgstr ""
 
-#: view/bans.tmpl:109
+#: view/ban-create.tmpl:44
 msgid "Custom reason ID (optional)"
 msgstr ""
 
-#: front.go:1264
+#: front.go:1179
 msgid "Custom reason ID must be an integer."
 msgstr ""
 
-#: view/bans.tmpl:104
+#: view/ban-create.tmpl:39
 msgid "Custom…"
 msgstr ""
 
@@ -461,19 +473,19 @@ msgstr ""
 msgid "Date Generated"
 msgstr ""
 
-#: view/admin.tmpl:174 view/admin.tmpl:53 view/user.tmpl:93
+#: view/admin.tmpl:174 view/admin.tmpl:53 view/user.tmpl:94
 msgid "Delete"
 msgstr ""
 
-#: view/admin.tmpl:98 view/user.tmpl:617 view/user.tmpl:633
+#: view/admin.tmpl:98 view/user.tmpl:618 view/user.tmpl:634
 msgid "Delete Account"
 msgstr ""
 
-#: view/player.tmpl:369 view/player.tmpl:385 view/user.tmpl:70
+#: view/player.tmpl:354 view/player.tmpl:370 view/user.tmpl:71
 msgid "Delete Player"
 msgstr ""
 
-#: view/bans.tmpl:144 view/bans.tmpl:92
+#: view/ban-create.tmpl:27
 msgid "Detect automatically"
 msgstr ""
 
@@ -509,7 +521,7 @@ msgstr ""
 msgid "Drasl version %s."
 msgstr ""
 
-#: view/bans.tmpl:120 view/bans.tmpl:26
+#: view/ban-create.tmpl:55 view/bans.tmpl:26
 msgid "Duration"
 msgstr ""
 
@@ -521,35 +533,35 @@ msgstr ""
 msgid "Edit ban"
 msgstr ""
 
-#: view/bans.tmpl:218
-msgid "Enter a SHA-256 hash or local player UUID."
-msgstr ""
-
-#: view/bans.tmpl:216
+#: view/ban-create.tmpl:106
 msgid "Enter a local user or player UUID."
 msgstr ""
 
-#: front.go:1190
-msgid "Enter a texture SHA-256 hash or a local player UUID."
+#: view/ban-create.tmpl:110
+msgid "Enter the cape SHA-256 hash."
 msgstr ""
 
-#: view/bans.tmpl:219
+#: view/ban-create.tmpl:111
 msgid "Enter the player name to ban."
+msgstr ""
+
+#: view/ban-create.tmpl:108
+msgid "Enter the skin SHA-256 hash."
 msgstr ""
 
 #: view/root.tmpl:62
 msgid "Enter your player name and your {{ index . 0 }} password or Minecraft Token, and use {{ index . 1 }} for the URL. Click “OK”."
 msgstr ""
 
-#: view/bans.tmpl:93 view/user.tmpl:15
+#: view/ban-create.tmpl:28 view/user.tmpl:15
 msgid "Entire user"
 msgstr ""
 
-#: player.go:260 player.go:388 user.go:415
+#: player.go:264 player.go:392 user.go:415
 msgid "Error saving the cape."
 msgstr ""
 
-#: player.go:253 player.go:375 user.go:408
+#: player.go:257 player.go:379 user.go:408
 msgid "Error saving the skin."
 msgstr ""
 
@@ -557,7 +569,7 @@ msgstr ""
 msgid "Error using that %[1]s: %[2]s"
 msgstr ""
 
-#: front.go:2227
+#: front.go:2114
 msgid "Error: %s"
 msgstr ""
 
@@ -565,7 +577,7 @@ msgstr ""
 msgid "Excessive false or inaccurate reports"
 msgstr ""
 
-#: view/bans.tmpl:170
+#: view/bans.tmpl:74
 msgid "Expires"
 msgstr ""
 
@@ -573,7 +585,7 @@ msgstr ""
 msgid "Extreme violence or gore"
 msgstr ""
 
-#: view/player.tmpl:346
+#: view/player.tmpl:331
 msgid "Fallback Player"
 msgstr ""
 
@@ -589,7 +601,7 @@ msgstr ""
 msgid "Fraud"
 msgstr ""
 
-#: view/bans.tmpl:110
+#: view/ban-create.tmpl:45
 msgid "Generated automatically"
 msgstr ""
 
@@ -609,7 +621,7 @@ msgstr ""
 msgid "If you do so, you will no longer be able to log in using your %s password. You'll need to use your Minecraft Token to log in to Minecraft launchers."
 msgstr ""
 
-#: view/user.tmpl:244
+#: view/user.tmpl:245
 msgid "If you link an external account, you will no longer be able to log in using your %s password. You'll need to use your Minecraft Token to log into Minecraft Launchers"
 msgstr ""
 
@@ -625,11 +637,11 @@ msgstr ""
 msgid "Impersonation, false information, or defamation"
 msgstr ""
 
-#: view/user.tmpl:167
+#: view/user.tmpl:168
 msgid "Import a player from %s"
 msgstr ""
 
-#: player.go:135
+#: player.go:139
 msgid "Importing an existing player from %s is not allowed."
 msgstr ""
 
@@ -649,11 +661,11 @@ msgstr ""
 msgid "Internal ban notes may not exceed %d characters."
 msgstr ""
 
-#: view/bans.tmpl:155 view/bans.tmpl:170 view/bans.tmpl:190 view/bans.tmpl:199 view/bans.tmpl:47
+#: view/ban-create.tmpl:76 view/bans.tmpl:103 view/bans.tmpl:112 view/bans.tmpl:47 view/bans.tmpl:74 view/bans.tmpl:94
 msgid "Internal notes"
 msgstr ""
 
-#: api.go:43 common.go:182 common.go:214 front.go:405
+#: api.go:43 common.go:182 common.go:214 front.go:403
 msgid "Internal server error"
 msgstr ""
 
@@ -661,39 +673,39 @@ msgstr ""
 msgid "Invalid ID token from %s"
 msgstr ""
 
-#: front.go:616 front.go:621
+#: front.go:614 front.go:619
 msgid "Invalid OIDC data cookie"
 msgstr ""
 
-#: front.go:940 front.go:946
+#: front.go:938 front.go:944
 msgid "Invalid OIDC state cookie"
 msgstr ""
 
-#: api.go:1050 api.go:399 api.go:587 api.go:658 api.go:702 api.go:877 api.go:945 api.go:999
+#: api.go:1001 api.go:1052 api.go:401 api.go:589 api.go:660 api.go:704 api.go:879 api.go:947
 msgid "Invalid UUID"
 msgstr ""
 
-#: player.go:179 user.go:248
+#: player.go:183 user.go:248
 msgid "Invalid UUID: %s"
 msgstr ""
 
-#: api.go:1089
+#: api.go:1091
 msgid "Invalid ban ID."
 msgstr ""
 
-#: front.go:1301
+#: front.go:1208
 msgid "Invalid ban category."
 msgstr ""
 
-#: front.go:1145
+#: front.go:1111
 msgid "Invalid ban duration."
 msgstr ""
 
-#: ban.go:68 front.go:1151
+#: ban.go:68 front.go:1117
 msgid "Invalid ban target UUID."
 msgstr ""
 
-#: api.go:1126 ban.go:150 ban.go:83
+#: api.go:1128 ban.go:150 ban.go:83
 msgid "Invalid ban type."
 msgstr ""
 
@@ -701,11 +713,11 @@ msgstr ""
 msgid "Invalid banned player name: %s"
 msgstr ""
 
-#: front.go:1451 user.go:284 user.go:543
+#: front.go:1334 user.go:284 user.go:543
 msgid "Invalid chat mode."
 msgstr ""
 
-#: player.go:197 player.go:311 user.go:336
+#: player.go:201 player.go:315 user.go:336
 msgid "Invalid fallback player: %s"
 msgstr ""
 
@@ -717,7 +729,7 @@ msgstr ""
 msgid "Invalid password: %s"
 msgstr ""
 
-#: front.go:2186 player.go:121 player.go:158 player.go:295 player.go:552 user.go:136 user.go:197 user.go:211
+#: front.go:2073 player.go:125 player.go:162 player.go:299 player.go:556 user.go:136 user.go:197 user.go:211
 msgid "Invalid player name: %s"
 msgstr ""
 
@@ -725,12 +737,12 @@ msgstr ""
 msgid "Invalid preferred language."
 msgstr ""
 
-#: player.go:204 player.go:318 user.go:342
+#: player.go:208 player.go:322 user.go:342
 msgid "Invalid skin model."
 msgstr ""
 
-#: front.go:1228
-msgid "Invalid texture selection."
+#: ban.go:351
+msgid "Invalid texture ban type."
 msgstr ""
 
 #: user.go:85
@@ -741,11 +753,11 @@ msgstr ""
 msgid "Invite not found."
 msgstr ""
 
-#: model.go:410
+#: model.go:411
 msgid "JWT does not contain expected claims"
 msgstr ""
 
-#: model.go:406
+#: model.go:407
 msgid "JWT is invalid"
 msgstr ""
 
@@ -757,7 +769,7 @@ msgstr ""
 msgid "Keep current expiration"
 msgstr ""
 
-#: view/player.tmpl:283 view/player.tmpl:333 view/user.tmpl:285
+#: view/player.tmpl:268 view/player.tmpl:318 view/user.tmpl:286
 msgid "Leave blank to keep"
 msgstr ""
 
@@ -773,11 +785,11 @@ msgstr ""
 msgid "Link account"
 msgstr ""
 
-#: view/user.tmpl:252
+#: view/user.tmpl:253
 msgid "Link with %s"
 msgstr ""
 
-#: view/user.tmpl:211
+#: view/user.tmpl:212
 msgid "Linked accounts"
 msgstr ""
 
@@ -801,11 +813,11 @@ msgstr ""
 msgid "Max # players*"
 msgstr ""
 
-#: view/user.tmpl:266
+#: view/user.tmpl:267
 msgid "Max number of players"
 msgstr ""
 
-#: front.go:1462 front.go:1995
+#: front.go:1345 front.go:1882
 msgid "Max player count must be an integer."
 msgstr ""
 
@@ -821,15 +833,15 @@ msgstr ""
 msgid "Minecraft 1.16 and later"
 msgstr ""
 
-#: view/user.tmpl:290
+#: view/user.tmpl:291
 msgid "Minecraft Token"
 msgstr ""
 
-#: front.go:611
+#: front.go:609
 msgid "Missing OIDC data cookie"
 msgstr ""
 
-#: front.go:922
+#: front.go:920
 msgid "Missing state cookie"
 msgstr ""
 
@@ -837,15 +849,19 @@ msgstr ""
 msgid "Must specify either a password or an OIDC identity."
 msgstr ""
 
-#: view/bans.tmpl:199 view/bans.tmpl:77
+#: view/ban-create.tmpl:12 view/bans.tmpl:112
 msgid "Name"
 msgstr ""
 
 #: ban.go:199
-msgid "Name and texture bans only accept internal notes."
+msgid "Name, skin, and cape bans only accept internal notes."
 msgstr ""
 
-#: view/bans.tmpl:196
+#: view/player.tmpl:38
+msgid "Name: %s"
+msgstr ""
+
+#: view/bans.tmpl:109
 msgid "Names"
 msgstr ""
 
@@ -857,11 +873,15 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: view/user.tmpl:239
+#: view/bans.tmpl:107
+msgid "No cape bans."
+msgstr ""
+
+#: view/user.tmpl:240
 msgid "No external accounts are linked to %s's account."
 msgstr ""
 
-#: view/user.tmpl:242
+#: view/user.tmpl:243
 msgid "No external accounts are linked to your account."
 msgstr ""
 
@@ -873,23 +893,23 @@ msgstr ""
 msgid "No linked %s account found."
 msgstr ""
 
-#: front.go:1180
+#: front.go:1146
 msgid "No local user or player has that UUID."
 msgstr ""
 
-#: view/bans.tmpl:203
+#: view/bans.tmpl:116
 msgid "No name bans."
 msgstr ""
 
-#: view/user.tmpl:101
+#: view/user.tmpl:102
 msgid "No players yet."
 msgstr ""
 
-#: view/bans.tmpl:194
-msgid "No texture bans."
+#: view/bans.tmpl:98
+msgid "No skin bans."
 msgstr ""
 
-#: view/bans.tmpl:185
+#: view/bans.tmpl:89
 msgid "No user or player bans."
 msgstr ""
 
@@ -901,7 +921,7 @@ msgstr ""
 msgid "Nudity or pornography"
 msgstr ""
 
-#: front.go:962
+#: front.go:960
 msgid "OIDC code exchange failed."
 msgstr ""
 
@@ -909,7 +929,7 @@ msgstr ""
 msgid "OIDC subject for provider %s can't be blank."
 msgstr ""
 
-#: front.go:968
+#: front.go:966
 msgid "OIDC userinfo request failed."
 msgstr ""
 
@@ -921,7 +941,7 @@ msgstr ""
 msgid "Online chat"
 msgstr ""
 
-#: ban.go:303
+#: ban.go:305
 msgid "Only user and player bans have reasons or expiration dates."
 msgstr ""
 
@@ -929,7 +949,7 @@ msgstr ""
 msgid "OpenID logo"
 msgstr ""
 
-#: view/bans.tmpl:117
+#: view/ban-create.tmpl:52
 msgid "Optional for Mojang reasons; required for a custom reason."
 msgstr ""
 
@@ -937,7 +957,7 @@ msgstr ""
 msgid "Other launchers"
 msgstr ""
 
-#: view/challenge.tmpl:51 view/complete-registration.tmpl:27 view/registration.tmpl:147 view/registration.tmpl:58 view/root.tmpl:40 view/user.tmpl:280
+#: view/challenge.tmpl:51 view/complete-registration.tmpl:27 view/registration.tmpl:147 view/registration.tmpl:58 view/root.tmpl:40 view/user.tmpl:281
 msgid "Password"
 msgstr ""
 
@@ -945,7 +965,7 @@ msgstr ""
 msgid "Password login is not allowed."
 msgstr ""
 
-#: front.go:2508
+#: front.go:2395
 msgid "Password login is not allowed. Log in via OpenID Connect instead."
 msgstr ""
 
@@ -953,7 +973,7 @@ msgstr ""
 msgid "Password registration is not allowed."
 msgstr ""
 
-#: view/player.tmpl:182 view/player.tmpl:185 view/player.tmpl:401
+#: view/player.tmpl:167 view/player.tmpl:170 view/player.tmpl:386
 msgid "Pause animation"
 msgstr ""
 
@@ -961,55 +981,51 @@ msgstr ""
 msgid "Pending Invites"
 msgstr ""
 
-#: view/bans.tmpl:133 view/bans.tmpl:177 view/bans.tmpl:40
+#: view/ban-create.tmpl:68 view/bans.tmpl:40 view/bans.tmpl:81
 msgid "Permanent"
 msgstr ""
 
-#: view/player.tmpl:175 view/player.tmpl:178 view/player.tmpl:400
+#: view/player.tmpl:160 view/player.tmpl:163 view/player.tmpl:385
 msgid "Play animation"
 msgstr ""
 
-#: view/bans.tmpl:174 view/user.tmpl:67
+#: view/bans.tmpl:78 view/user.tmpl:68
 msgid "Player"
 msgstr ""
 
-#: view/complete-registration.tmpl:72 view/registration.tmpl:68 view/user.tmpl:158
+#: view/complete-registration.tmpl:72 view/registration.tmpl:68 view/user.tmpl:159
 msgid "Player UUID (leave blank for offline UUID)"
 msgstr ""
 
-#: view/complete-registration.tmpl:72 view/registration.tmpl:68 view/user.tmpl:158
+#: view/complete-registration.tmpl:72 view/registration.tmpl:68 view/user.tmpl:159
 msgid "Player UUID (leave blank for random)"
 msgstr ""
 
-#: front.go:2293
+#: front.go:2180
 msgid "Player created."
 msgstr ""
 
-#: view/complete-registration.tmpl:51 view/user.tmpl:148
+#: view/complete-registration.tmpl:51 view/user.tmpl:149
 msgid "Player name"
 msgstr ""
 
-#: view/player.tmpl:246
+#: view/player.tmpl:231
 msgid "Player name (can be different from %[1]s's %[2]s username)"
 msgstr ""
 
-#: view/player.tmpl:250
+#: view/player.tmpl:235
 msgid "Player name (can be different from your %s username)"
 msgstr ""
 
-#: api.go:709 api.go:952 ban.go:176 front.go:1195 front.go:1889 front.go:2046 front.go:2589
+#: api.go:711 api.go:954 ban.go:176 front.go:1775 front.go:1933 front.go:2476
 msgid "Player not found."
 msgstr ""
 
-#: view/bans.tmpl:142
-msgid "Player texture"
-msgstr ""
-
-#: front.go:2603
+#: front.go:2490
 msgid "Player “%s” deleted"
 msgstr ""
 
-#: view/user.tmpl:17
+#: view/player.tmpl:37 view/user.tmpl:17
 msgid "Player: %s"
 msgstr ""
 
@@ -1017,15 +1033,15 @@ msgstr ""
 msgid "Players"
 msgstr ""
 
-#: view/user.tmpl:325
+#: view/user.tmpl:326
 msgid "Preferred Language (used by Minecraft)"
 msgstr ""
 
-#: view/bans.tmpl:170 view/bans.tmpl:99
+#: view/ban-create.tmpl:34 view/bans.tmpl:74
 msgid "Reason"
 msgstr ""
 
-#: view/bans.tmpl:114 view/bans.tmpl:21
+#: view/ban-create.tmpl:49 view/bans.tmpl:21
 msgid "Reason message"
 msgstr ""
 
@@ -1077,7 +1093,7 @@ msgstr ""
 msgid "Registration without some existing player is not allowed."
 msgstr ""
 
-#: view/user.tmpl:230
+#: view/user.tmpl:231
 msgid "Remove"
 msgstr ""
 
@@ -1097,24 +1113,20 @@ msgstr ""
 msgid "Route requires authorization. Missing 'Bearer: abcdef' Authorization header"
 msgstr ""
 
-#: view/bans.tmpl:190
+#: view/bans.tmpl:103 view/bans.tmpl:94
 msgid "SHA-256"
 msgstr ""
 
-#: view/admin.tmpl:184 view/bans.tmpl:55 view/player.tmpl:363 view/user.tmpl:612
+#: view/admin.tmpl:184 view/bans.tmpl:55 view/player.tmpl:348 view/user.tmpl:613
 msgid "Save changes"
 msgstr ""
 
-#: view/user.tmpl:308
+#: view/user.tmpl:309
 msgid "See <a href=\"{{ index . 0 }}\">the %s API documentation</a>"
 msgstr ""
 
-#: front.go:1273
+#: front.go:1188
 msgid "Select a ban reason."
-msgstr ""
-
-#: front.go:1226
-msgid "Select the player's skin, cape, or both."
 msgstr ""
 
 #: common.go:218
@@ -1133,19 +1145,19 @@ msgstr ""
 msgid "Sexually inappropriate content"
 msgstr ""
 
-#: view/player.tmpl:228 view/player.tmpl:231 view/player.tmpl:403
+#: view/player.tmpl:213 view/player.tmpl:216 view/player.tmpl:388
 msgid "Show cape"
 msgstr ""
 
-#: view/player.tmpl:221 view/player.tmpl:224 view/player.tmpl:402
+#: view/player.tmpl:206 view/player.tmpl:209 view/player.tmpl:387
 msgid "Show elytra"
 msgstr ""
 
-#: view/player.tmpl:196 view/player.tmpl:202
+#: view/player.tmpl:181 view/player.tmpl:187
 msgid "Show the back"
 msgstr ""
 
-#: view/player.tmpl:206 view/player.tmpl:209
+#: view/player.tmpl:191 view/player.tmpl:194
 msgid "Show the front"
 msgstr ""
 
@@ -1157,7 +1169,7 @@ msgstr ""
 msgid "Signing in with %s requires an invite."
 msgstr ""
 
-#: view/bans.tmpl:145 view/player.tmpl:264
+#: view/ban-create.tmpl:10 view/player.tmpl:249
 msgid "Skin"
 msgstr ""
 
@@ -1165,15 +1177,15 @@ msgstr ""
 msgid "Skin Verification"
 msgstr ""
 
-#: view/bans.tmpl:147
-msgid "Skin and cape"
-msgstr ""
-
-#: view/player.tmpl:294
+#: view/player.tmpl:279
 msgid "Skin model"
 msgstr ""
 
-#: view/player.tmpl:310
+#: view/bans.tmpl:91
+msgid "Skins"
+msgstr ""
+
+#: view/player.tmpl:295
 msgid "Slim"
 msgstr ""
 
@@ -1181,11 +1193,11 @@ msgstr ""
 msgid "Spam or advertising"
 msgstr ""
 
-#: view/bans.tmpl:94
+#: view/ban-create.tmpl:29
 msgid "Specific player"
 msgstr ""
 
-#: view/user.tmpl:267
+#: view/user.tmpl:268
 msgid "Specify -1 to allow unlimited players or leave blank to reset to the configured default value."
 msgstr ""
 
@@ -1193,35 +1205,27 @@ msgstr ""
 msgid "Start your server with the argument <code>-javaagent:Loki.jar={{ index . 0 }}</code>. For example, the full command you use to start your server might be:"
 msgstr ""
 
-#: front.go:817
+#: front.go:815
 msgid "Successfully linked your %s account."
 msgstr ""
 
-#: front.go:2491
+#: front.go:2378
 msgid "Successfully migrated account. From now on, log in with %s."
 msgstr ""
 
-#: view/bans.tmpl:170 view/bans.tmpl:82
+#: view/ban-create.tmpl:17 view/bans.tmpl:74
 msgid "Target"
 msgstr ""
 
-#: view/bans.tmpl:90
+#: view/ban-create.tmpl:25
 msgid "Target type"
 msgstr ""
 
-#: view/bans.tmpl:76
-msgid "Texture"
-msgstr ""
-
-#: view/bans.tmpl:187
-msgid "Textures"
-msgstr ""
-
-#: front.go:2174 front.go:2347 front.go:661
+#: front.go:2061 front.go:2234 front.go:659
 msgid "That %s account does not have a preferred username."
 msgstr ""
 
-#: front.go:2337
+#: front.go:2224
 msgid "That %s account does not have an email address."
 msgstr ""
 
@@ -1229,51 +1233,39 @@ msgstr ""
 msgid "That %s account is already linked to another user."
 msgstr ""
 
-#: front.go:1178
+#: front.go:1144
 msgid "That UUID belongs to both a user and a player. Select which one to ban."
 msgstr ""
 
-#: player.go:234 user.go:387
+#: player.go:238 user.go:387
 msgid "That UUID is taken."
 msgstr ""
 
-#: front.go:2460
+#: front.go:2347
 msgid "That account is already migrated. Log in via OpenID Connect."
 msgstr ""
 
-#: front.go:219
+#: front.go:217
 msgid "That account is disabled."
 msgstr ""
 
-#: front.go:1217
-msgid "That player has no local cape to ban."
-msgstr ""
-
-#: front.go:1207
-msgid "That player has no local skin or cape to ban."
-msgstr ""
-
-#: front.go:1212
-msgid "That player has no local skin to ban."
-msgstr ""
-
-#: ban.go:358
+#: ban.go:363
 msgid "That player name is banned."
 msgstr ""
 
-#: player.go:236 player.go:366 user.go:389
+#: player.go:240 player.go:370 user.go:389
 msgid "That player name is in use as another user's username."
 msgstr ""
 
-#: player.go:232 player.go:364 user.go:385
+#: player.go:236 player.go:368 user.go:385
 msgid "That player name is taken."
 msgstr ""
 
-#: ban.go:211 front.go:1312
+#: ban.go:211
 msgid "That target is already banned."
 msgstr ""
 
-#: ban.go:369
+#: ban.go:374
 msgid "That texture is banned."
 msgstr ""
 
@@ -1289,23 +1281,23 @@ msgstr ""
 msgid "That username is taken."
 msgstr ""
 
-#: front.go:1141
+#: front.go:1107
 msgid "The custom expiration must be a future date and time."
 msgstr ""
 
-#: front.go:1169
+#: front.go:1135
 msgid "The selected target type does not match that UUID."
 msgstr ""
 
-#: front.go:1491
+#: front.go:1374
 msgid "There must be at least one enabled admin account."
 msgstr ""
 
-#: view/user.tmpl:213
+#: view/user.tmpl:214
 msgid "These external accounts are linked to %[1]s's %[2]s account:"
 msgstr ""
 
-#: view/user.tmpl:217
+#: view/user.tmpl:218
 msgid "These external accounts are linked to your %s account:"
 msgstr ""
 
@@ -1321,15 +1313,15 @@ msgstr ""
 msgid "Too many requests. Try again later."
 msgstr ""
 
-#: view/bans.tmpl:170
+#: view/bans.tmpl:74
 msgid "Type"
 msgstr ""
 
-#: view/user.tmpl:68
+#: view/user.tmpl:69
 msgid "UUID"
 msgstr ""
 
-#: view/player.tmpl:348
+#: view/player.tmpl:333
 msgid "UUID or player name. If you don't set a skin or cape, this player's skin on one of the fallback API servers will be used instead."
 msgstr ""
 
@@ -1345,7 +1337,7 @@ msgstr ""
 msgid "Unknown API token"
 msgstr ""
 
-#: front.go:978
+#: front.go:976
 msgid "Unknown OIDC action: %s"
 msgstr ""
 
@@ -1353,19 +1345,19 @@ msgstr ""
 msgid "Unknown OIDC issuer: %s"
 msgstr ""
 
-#: api.go:1057 front.go:771 front.go:784 front.go:917 user.go:120 user.go:157 user.go:221 user.go:753
+#: api.go:1059 front.go:769 front.go:782 front.go:915 user.go:120 user.go:157 user.go:221 user.go:753
 msgid "Unknown OIDC provider: %s"
 msgstr ""
 
-#: api.go:405 api.go:593 api.go:664 api.go:883
+#: api.go:407 api.go:595 api.go:666 api.go:885
 msgid "Unknown UUID"
 msgstr ""
 
-#: front.go:2195 player.go:140 user.go:193
+#: front.go:2082 player.go:144 user.go:193
 msgid "Unknown fallback API server: %s"
 msgstr ""
 
-#: api.go:1346
+#: api.go:1348
 msgid "Unknown invite code"
 msgstr ""
 
@@ -1373,11 +1365,11 @@ msgstr ""
 msgid "Unsupported Media Type"
 msgstr ""
 
-#: view/player.tmpl:322
+#: view/player.tmpl:307
 msgid "Upload a cape"
 msgstr ""
 
-#: view/player.tmpl:272
+#: view/player.tmpl:257
 msgid "Upload a skin"
 msgstr ""
 
@@ -1385,11 +1377,7 @@ msgstr ""
 msgid "Use the authlib-injector URL {{ index . 0 }}."
 msgstr ""
 
-#: view/bans.tmpl:150
-msgid "Used only when the target is a player UUID. Default and fallback textures are not eligible."
-msgstr ""
-
-#: view/admin.tmpl:92 view/bans.tmpl:174
+#: view/admin.tmpl:92 view/bans.tmpl:78
 msgid "User"
 msgstr ""
 
@@ -1397,11 +1385,11 @@ msgstr ""
 msgid "User is disabled."
 msgstr ""
 
-#: ban.go:182 front.go:1569 front.go:1983 front.go:2556 player.go:110 user.go:429 user.go:455 user.go:694
+#: ban.go:182 front.go:1453 front.go:1870 front.go:2443 player.go:114 user.go:429 user.go:455 user.go:694
 msgid "User not found."
 msgstr ""
 
-#: view/bans.tmpl:75
+#: view/ban-create.tmpl:9
 msgid "User or player"
 msgstr ""
 
@@ -1409,7 +1397,7 @@ msgstr ""
 msgid "Username"
 msgstr ""
 
-#: view/bans.tmpl:167
+#: view/bans.tmpl:71
 msgid "Users and players"
 msgstr ""
 
@@ -1457,39 +1445,39 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
-#: view/user.tmpl:133
+#: view/user.tmpl:134
 msgid "You are allowed to have an unlimited number of players."
 msgstr ""
 
-#: view/user.tmpl:110
+#: view/user.tmpl:111
 msgid "You are not allowed to add new players."
 msgstr ""
 
-#: player.go:605
+#: player.go:609
 msgid "You are not allowed to delete players."
 msgstr ""
 
-#: api.go:167 front.go:1559 front.go:1977 front.go:251 front.go:2551 user.go:639
+#: api.go:167 front.go:1443 front.go:1864 front.go:2438 front.go:249 user.go:639
 msgid "You are not an admin."
 msgstr ""
 
-#: api.go:394
+#: api.go:396
 msgid "You are not authorized to access that user."
 msgstr ""
 
-#: api.go:582 api.go:653 user.go:500
+#: api.go:584 api.go:655 user.go:500
 msgid "You are not authorized to update that user."
 msgstr ""
 
-#: front.go:239 front.go:796
+#: front.go:237 front.go:794
 msgid "You are not logged in."
 msgstr ""
 
-#: front.go:2320
+#: front.go:2207
 msgid "You are now covered in bee stings."
 msgstr ""
 
-#: player.go:117 view/user.tmpl:122
+#: player.go:121 view/user.tmpl:123
 msgid "You are only allowed to have %d player."
 msgid_plural "You are allowed to have up to %d players."
 msgstr[0] ""
@@ -1499,25 +1487,25 @@ msgstr[1] ""
 msgid "You can link this identity provider to an existing %s account."
 msgstr ""
 
-#: api.go:714 front.go:1896 player.go:609
+#: api.go:716 front.go:1782 player.go:613
 msgid "You don't own that player."
 msgstr ""
 
-#: view/user.tmpl:60
+#: view/user.tmpl:61
 msgid "Your players"
 msgstr ""
 
-#: common.go:1240 model.go:153 model.go:228
+#: common.go:1240 model.go:154 model.go:229
 msgid "can't be blank"
 msgstr ""
 
-#: common.go:1246 model.go:159
+#: common.go:1246 model.go:160
 msgid "can't be longer than %d character"
 msgid_plural "can't be longer than %d characters"
 msgstr[0] ""
 msgstr[1] ""
 
-#: common.go:1243 model.go:156
+#: common.go:1243 model.go:157
 msgid "can't be shorter than %d character"
 msgid_plural "can't be shorter than %d characters"
 msgstr[0] ""
@@ -1531,69 +1519,69 @@ msgstr ""
 msgid "cape size must be a multiple of %[1]d pixels wide by %[2]d pixels high"
 msgstr ""
 
-#: view/user.tmpl:322
+#: view/user.tmpl:323
 msgid "check the box to reset your API token"
 msgstr ""
 
-#: view/user.tmpl:302
+#: view/user.tmpl:303
 msgid "check the box to reset your Minecraft token"
 msgstr ""
 
-#: model.go:436
+#: model.go:437
 msgid "client is not bound to a player"
 msgstr ""
 
-#: model.go:416
+#: model.go:417
 msgid "client not found"
 msgstr ""
 
-#: model.go:419
+#: model.go:420
 msgid "client token does not match"
 msgstr ""
 
-#: model.go:403
+#: model.go:404
 msgid "couldn't parse JWT"
 msgstr ""
 
-#: model.go:124
+#: model.go:125
 msgid "invalid ID"
 msgstr ""
 
-#: model.go:146
+#: model.go:147
 msgid "invalid ID or UUID"
 msgstr ""
 
-#: model.go:117
+#: model.go:118
 msgid "invalid UUID"
 msgstr ""
 
-#: player.go:493
+#: player.go:497
 msgid "invalid image"
 msgstr ""
 
-#: player.go:511
+#: player.go:515
 msgid "missing challenge token"
 msgstr ""
 
-#: model.go:221
+#: model.go:222
 msgid "must be greater than 0, or use -1 to indicate unlimited players, or use -2 to use the system default"
 msgstr ""
 
-#: model.go:231
+#: model.go:232
 msgid "must be longer than %d character"
 msgid_plural "must be longer than %d characters"
 msgstr[0] ""
 msgstr[1] ""
 
-#: common.go:1250 model.go:163
+#: common.go:1250 model.go:164
 msgid "must match the following regular expression: %s"
 msgstr ""
 
-#: model.go:178
+#: model.go:179
 msgid "neither a valid player name (%s) nor an email address"
 msgstr ""
 
-#: model.go:212
+#: model.go:213
 msgid "not a valid player name or UUID"
 msgstr ""
 
@@ -1601,35 +1589,35 @@ msgstr ""
 msgid "or"
 msgstr ""
 
-#: view/player.tmpl:338
+#: view/player.tmpl:323
 msgid "or instead, check the box to delete the current cape"
 msgstr ""
 
-#: view/player.tmpl:288
+#: view/player.tmpl:273
 msgid "or instead, check the box to delete the current skin"
 msgstr ""
 
-#: view/player.tmpl:327
+#: view/player.tmpl:312
 msgid "or instead, provide a URL to a cape"
 msgstr ""
 
-#: view/player.tmpl:277
+#: view/player.tmpl:262
 msgid "or instead, provide a URL to a skin"
 msgstr ""
 
-#: player.go:479
+#: player.go:483
 msgid "player does not have a skin"
 msgstr ""
 
-#: player.go:523
+#: player.go:527
 msgid "registration server didn't return textures"
 msgstr ""
 
-#: player.go:431 player.go:443
+#: player.go:435 player.go:447
 msgid "registration server returned an error"
 msgstr ""
 
-#: player.go:516
+#: player.go:520
 msgid "skin does not match"
 msgstr ""
 
@@ -1641,14 +1629,14 @@ msgstr ""
 msgid "skin size must be a multiple of %[1]d pixels wide by %[2]d or %[3]d pixels high"
 msgstr ""
 
-#: model.go:422
+#: model.go:423
 msgid "token is stale"
 msgstr ""
 
-#: model.go:425
+#: model.go:426
 msgid "token subject does not match client UUID"
 msgstr ""
 
-#: model.go:428
+#: model.go:429
 msgid "token version is not current"
 msgstr ""
