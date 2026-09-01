@@ -428,6 +428,8 @@ func (app *App) MakeServer() *echo.Echo {
 	sessionHasJoined := SessionHasJoined(app)
 	sessionJoin := SessionJoin(app)
 	sessionBlockedServers := SessionBlockedServers(app)
+	sessionLegacyJoin := SessionLegacyJoin(app)
+	sessionLegacyCheck := SessionLegacyCheck(app)
 	sessionHeartbeat := SessionHeartbeat(app)
 	sessionGetMpPass := SessionGetMpPass(app)
 	for _, prefix := range []string{"", "/session", "/authlib-injector/sessionserver"} {
@@ -442,6 +444,8 @@ func (app *App) MakeServer() *echo.Echo {
 		base.POST(prefix+"/session/minecraft/join", sessionJoin, app.BindSessionJoin(), rateLimiter)
 
 		// Classic protocol routes
+		rateLimitedUnauthenticated.GET(prefix+"/game/joinserver.jsp", sessionLegacyJoin)
+		base.GET(prefix+"/game/checkserver.jsp", sessionLegacyCheck)
 		rateLimitedUnauthenticated.Any(prefix+"/heartbeat.jsp", sessionHeartbeat)
 		bearerRequireAuthentication.GET(prefix+"/mppass", sessionGetMpPass)
 	}
