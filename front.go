@@ -154,9 +154,11 @@ func NewTemplate(app *App) *Template {
 	}
 
 	funcMap := template.FuncMap{
-		"render":         RenderHTML,
-		"InviteURL":      app.InviteURL,
-		"IsDefaultAdmin": app.IsDefaultAdmin,
+		"render":            RenderHTML,
+		"InviteURL":         app.InviteURL,
+		"IsDefaultAdmin":    app.IsDefaultAdmin,
+		"ReportReasonLabel": ReportReasonLabel,
+		"ReportStateLabel":  ReportStateLabel,
 	}
 
 	for _, name := range names {
