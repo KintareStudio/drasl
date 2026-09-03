@@ -92,15 +92,7 @@ msgstr "Cuenta creada."
 msgid "Account deleted"
 msgstr "Cuenta eliminada"
 
-#: api.go:129
-msgid "Account is locked"
-msgstr ""
-
-#: front.go:829
-msgid "Account is locked."
-msgstr ""
-
-#: view/user.tmpl:244
+#: view/user.tmpl:248
 msgid "Account settings"
 msgstr "Configuración de la cuenta"
 
@@ -235,22 +227,11 @@ msgstr ""
 "No puedes cambiar el estado de administrador de un usuario sin tener "
 "privilegios de administrador."
 
-#: user.go:552
-msgid ""
-"Cannot change locked status of user without having admin privileges yourself."
-msgstr ""
-"No puedes cambiar el estado de bloqueo de un usuario sin tener privilegios "
-"de administrador."
-
 #: user.go:268
 msgid "Cannot make a new admin user without having admin privileges yourself."
 msgstr ""
 "No puedes crear un nuevo usuario administrador sin tener privilegios de "
 "administrador."
-
-#: user.go:272
-msgid "Cannot make a new locked user without admin privileges."
-msgstr "No puedes crear un usuario bloqueado sin privilegios de administrador."
 
 #: user.go:510
 msgid "Cannot revoke admin status of a default admin."
@@ -603,14 +584,6 @@ msgstr "Vincular con %s"
 #: view/user.tmpl:197
 msgid "Linked accounts"
 msgstr "Cuentas vinculadas"
-
-#: view/admin.tmpl:96
-msgid "Locked"
-msgstr "Bloqueado"
-
-#: view/admin.tmpl:156
-msgid "Locked?"
-msgstr "¿Bloqueado?"
 
 #: view/root.tmpl:10 view/root.tmpl:43
 msgid "Log in"
@@ -992,11 +965,7 @@ msgstr "Ese UUID ya está en uso."
 msgid "That account is already migrated. Log in via OpenID Connect."
 msgstr "Esa cuenta ya fue migrada. Inicia sesión con OpenID Connect."
 
-#: front.go:194
-msgid "That account is locked."
-msgstr "Esa cuenta está bloqueada."
-
-#: player.go:230 player.go:357 user.go:374
+#: player.go:229 player.go:356 user.go:374
 msgid "That player name is in use as another user's username."
 msgstr ""
 "Ese nombre de jugador se está usando como nombre de usuario de otro usuario."
@@ -1018,11 +987,7 @@ msgstr ""
 msgid "That username is taken."
 msgstr "Ese nombre de usuario ya está en uso."
 
-#: front.go:1071
-msgid "There must be at least one unlocked admin account."
-msgstr ""
-
-#: view/user.tmpl:199
+#: view/user.tmpl:203
 msgid "These external accounts are linked to %[1]s's %[2]s account:"
 msgstr "Estas cuentas externas están vinculadas a la cuenta de %[1]s en %[2]s:"
 
@@ -1109,11 +1074,7 @@ msgstr "Usa la URL de authlib-injector {{ index . 0 }}."
 msgid "User"
 msgstr "Usuario"
 
-#: user.go:446
-msgid "User is locked."
-msgstr "El usuario está bloqueado."
-
-#: front.go:1149 front.go:1563 front.go:2134 player.go:107 user.go:414
+#: front.go:1142 front.go:1296 front.go:1867 player.go:106 user.go:414
 #: user.go:440 user.go:668
 msgid "User not found."
 msgstr "Usuario no encontrado."
