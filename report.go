@@ -204,7 +204,7 @@ func parseModernEvidence(app *App, raw json.RawMessage, targetUUID string) ([]Re
 				return nil, reportError(http.StatusBadRequest, "Only messages authored by the reported player can be selected")
 			}
 		}
-		results[i] = verifyModernMessage(app, &messages[i])
+		results[i] = verifyModernMessage(app, author, &messages[i])
 	}
 	if selected < 1 || selected > maxReportSelectedMessages {
 		return nil, reportError(http.StatusBadRequest, "A chat report must select between 1 and 4 messages")
@@ -242,7 +242,7 @@ func parseLegacyEvidence(app *App, raw json.RawMessage, targetUUID string) ([]Re
 				return nil, reportError(http.StatusBadRequest, "Only messages authored by the reported player can be selected")
 			}
 		}
-		results[i] = verifyLegacyMessage(app, &messages[i])
+		results[i] = verifyLegacyMessage(app, author, &messages[i])
 	}
 	if selected < 1 || selected > maxReportSelectedMessages {
 		return nil, reportError(http.StatusBadRequest, "A chat report must select between 1 and 4 messages")
@@ -313,7 +313,7 @@ func ServicesPlayerReport(app *App) func(c *echo.Context) error {
 		digestBytes := sha256.Sum256(raw)
 		digest := hex.EncodeToString(digestBytes[:])
 		var existing Report
-		find := app.DB.First(&existing, "id = ?", reportID)
+		find := app.DB.Select("reporter_player_uuid", "payload_digest").First(&existing, "id = ?", reportID)
 		if find.Error == nil {
 			player := c.Get(CONTEXT_KEY_PLAYER).(*Player)
 			if existing.ReporterPlayerUUID == player.UUID && existing.PayloadDigest == digest {

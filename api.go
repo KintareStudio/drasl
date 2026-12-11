@@ -1067,7 +1067,7 @@ func (app *App) findBanByID(id string) (*Ban, error) {
 	if err != nil || parsedID.Version() != 4 {
 		return nil, NewUserErrorWithCode(http.StatusBadRequest, Tr("Invalid ban ID."))
 	}
-	if err := app.DeleteExpiredBans(app.DB); err != nil {
+	if err := app.DeleteExpiredBans(); err != nil {
 		return nil, err
 	}
 	var ban Ban
@@ -1095,16 +1095,9 @@ func (app *App) findBanByID(id string) (*Ban, error) {
 //	@Router			/drasl/api/v3/bans [get]
 func (app *App) APIGetBans() func(c *echo.Context) error {
 	return func(c *echo.Context) error {
-		if err := app.DeleteExpiredBans(app.DB); err != nil {
+		query, err := app.activeBansQuery(c.QueryParam("type"))
+		if err != nil {
 			return err
-		}
-		query := app.DB.Order("created_at DESC")
-		if typeParam := c.QueryParam("type"); typeParam != "" {
-			banType := BanType(strings.ToUpper(typeParam))
-			if !IsValidBanType(banType) {
-				return NewBadRequestUserError(Tr("Invalid ban type."))
-			}
-			query = query.Where("ban_type = ?", banType)
 		}
 		var bans []Ban
 		if err := query.Find(&bans).Error; err != nil {

@@ -124,6 +124,14 @@ func validateBanReason(reasonID *int, reasonMessage *string) (sql.NullInt64, sql
 	return sql.NullInt64{Int64: int64(*reasonID), Valid: true}, sql.NullString{String: message, Valid: message != ""}, nil
 }
 
+func newBan(banType BanType, target string, reasonID sql.NullInt64, reasonMessage sql.NullString, expiresAt *time.Time) Ban {
+	ban := Ban{ID: uuid.NewString(), Type: banType, Target: target, ReasonID: reasonID, ReasonMessage: reasonMessage}
+	if expiresAt != nil {
+		ban.ExpiresAt = sql.NullTime{Time: expiresAt.UTC(), Valid: true}
+	}
+	return ban
+}
+
 func (app *App) CreateBan(
 	banType BanType,
 	target string,
@@ -136,14 +144,11 @@ func (app *App) CreateBan(
 		return Ban{}, err
 	}
 
-	ban := Ban{
-		ID:     uuid.NewString(),
-		Type:   banType,
-		Target: normalizedTarget,
-	}
-
+	var storedReasonID sql.NullInt64
+	var storedReasonMessage sql.NullString
 	switch banType {
 	case BanTypeUser, BanTypePlayer:
+		var owner User
 		if banType == BanTypePlayer {
 			var player Player
 			if err := app.DB.Preload("User").First(&player, "uuid = ?", normalizedTarget).Error; err != nil {
@@ -152,31 +157,25 @@ func (app *App) CreateBan(
 				}
 				return Ban{}, err
 			}
-			if player.User.IsAdmin {
-				return Ban{}, NewBadRequestUserError(Tr("Administrators cannot be banned."))
-			}
+			owner = player.User
 		} else {
-			var user User
-			if err := app.DB.First(&user, "uuid = ?", normalizedTarget).Error; err != nil {
+			if err := app.DB.First(&owner, "uuid = ?", normalizedTarget).Error; err != nil {
 				if errors.Is(err, gorm.ErrRecordNotFound) {
 					return Ban{}, NewBadRequestUserError(Tr("User not found."))
 				}
 				return Ban{}, err
 			}
-			if user.IsAdmin {
-				return Ban{}, NewBadRequestUserError(Tr("Administrators cannot be banned."))
-			}
+		}
+		if owner.IsAdmin {
+			return Ban{}, NewBadRequestUserError(Tr("Administrators cannot be banned."))
 		}
 
-		ban.ReasonID, ban.ReasonMessage, err = validateBanReason(reasonID, reasonMessage)
+		storedReasonID, storedReasonMessage, err = validateBanReason(reasonID, reasonMessage)
 		if err != nil {
 			return Ban{}, err
 		}
-		if expiresAt != nil {
-			if !expiresAt.After(time.Now()) {
-				return Ban{}, NewBadRequestUserError(Tr("A temporary ban must expire in the future."))
-			}
-			ban.ExpiresAt = sql.NullTime{Time: expiresAt.UTC(), Valid: true}
+		if expiresAt != nil && !expiresAt.After(time.Now()) {
+			return Ban{}, NewBadRequestUserError(Tr("A temporary ban must expire in the future."))
 		}
 	case BanTypeName, BanTypeSkin, BanTypeCape:
 		if reasonID != nil || reasonMessage != nil || expiresAt != nil {
@@ -184,11 +183,12 @@ func (app *App) CreateBan(
 		}
 	}
 
-	if err := app.DeleteExpiredBans(app.DB); err != nil {
+	if err := app.DeleteExpiredBans(); err != nil {
 		return Ban{}, err
 	}
 
-	var removedTexture bool
+	ban := newBan(banType, normalizedTarget, storedReasonID, storedReasonMessage, expiresAt)
+	var affected int64
 	err = app.DB.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Create(&ban).Error; err != nil {
 			if IsErrorUniqueFailed(err) {
@@ -197,27 +197,15 @@ func (app *App) CreateBan(
 			return err
 		}
 
-		if ban.Type == BanTypeSkin || ban.Type == BanTypeCape {
-			column := "skin_hash"
-			if ban.Type == BanTypeCape {
-				column = "cape_hash"
-			}
-			var count int64
-			if err := tx.Model(&Player{}).Where(column+" = ?", ban.Target).Count(&count).Error; err != nil {
-				return err
-			}
-			removedTexture = count > 0
-			if !removedTexture {
-				return nil
-			}
-		}
-		return applyBanToPlayers(tx, &ban)
+		var applyErr error
+		affected, applyErr = applyBanToPlayers(tx, &ban)
+		return applyErr
 	})
 	if err != nil {
 		return Ban{}, err
 	}
 
-	if removedTexture {
+	if affected > 0 {
 		if err := app.deleteBannedTexture(&ban); err != nil {
 			return Ban{}, err
 		}
@@ -227,16 +215,20 @@ func (app *App) CreateBan(
 }
 
 // applyBanToPlayers runs inside the caller's ban transaction.
-func applyBanToPlayers(tx *gorm.DB, ban *Ban) error {
+func applyBanToPlayers(tx *gorm.DB, ban *Ban) (int64, error) {
+	query := tx.Model(&Player{})
+	var result *gorm.DB
 	switch ban.Type {
 	case BanTypeName:
-		return tx.Model(&Player{}).Where("name = ?", ban.Target).Update("forced_name_change_ban_id", ban.ID).Error
+		result = query.Where("name = ?", ban.Target).Update("forced_name_change_ban_id", ban.ID)
 	case BanTypeSkin:
-		return tx.Model(&Player{}).Where("skin_hash = ?", ban.Target).Updates(map[string]any{"skin_hash": nil, "using_banned_skin_ban_id": ban.ID}).Error
+		result = query.Where("skin_hash = ?", ban.Target).Updates(map[string]any{"skin_hash": nil, "using_banned_skin_ban_id": ban.ID})
 	case BanTypeCape:
-		return tx.Model(&Player{}).Where("cape_hash = ?", ban.Target).Update("cape_hash", nil).Error
+		result = query.Where("cape_hash = ?", ban.Target).Update("cape_hash", nil)
+	default:
+		return 0, nil
 	}
-	return nil
+	return result.RowsAffected, result.Error
 }
 
 func (app *App) deleteBannedTexture(ban *Ban) error {
@@ -257,13 +249,11 @@ func (app *App) UpdateBan(
 ) (Ban, error) {
 	if ban.Type == BanTypeUser || ban.Type == BanTypePlayer {
 		if reasonID != nil || reasonMessage != nil {
-			currentReasonID := int(ban.ReasonID.Int64)
 			if reasonID == nil {
-				reasonID = &currentReasonID
+				reasonID = Ptr(int(ban.ReasonID.Int64))
 			}
-			currentMessage := UnmakeNullString(&ban.ReasonMessage)
-			if reasonMessage == nil && currentMessage != nil {
-				reasonMessage = currentMessage
+			if reasonMessage == nil {
+				reasonMessage = UnmakeNullString(&ban.ReasonMessage)
 			}
 			var err error
 			ban.ReasonID, ban.ReasonMessage, err = validateBanReason(reasonID, reasonMessage)
@@ -293,8 +283,23 @@ func (app *App) UpdateBan(
 	return *ban, nil
 }
 
-func (app *App) DeleteExpiredBans(db *gorm.DB) error {
-	return db.Where("expires_at IS NOT NULL AND expires_at <= ?", time.Now()).Delete(&Ban{}).Error
+func (app *App) DeleteExpiredBans() error {
+	return app.DB.Where("expires_at IS NOT NULL AND expires_at <= ?", time.Now()).Delete(&Ban{}).Error
+}
+
+func (app *App) activeBansQuery(typeFilter string) (*gorm.DB, error) {
+	if err := app.DeleteExpiredBans(); err != nil {
+		return nil, err
+	}
+	query := app.DB.Model(&Ban{}).Order("bans.created_at DESC")
+	if typeFilter != "" {
+		banType := BanType(strings.ToUpper(typeFilter))
+		if !IsValidBanType(banType) {
+			return nil, NewBadRequestUserError(Tr("Invalid ban type."))
+		}
+		query = query.Where("bans.ban_type = ?", banType)
+	}
+	return query, nil
 }
 
 func (app *App) ActiveBan(banType BanType, target string) (*Ban, error) {
@@ -302,8 +307,12 @@ func (app *App) ActiveBan(banType BanType, target string) (*Ban, error) {
 	if err != nil {
 		return nil, err
 	}
+	return findActiveBan(app.DB, banType, normalizedTarget)
+}
+
+func findActiveBan(db *gorm.DB, banType BanType, target string) (*Ban, error) {
 	var ban Ban
-	err = app.DB.Where("ban_type = ? AND target = ? AND (expires_at IS NULL OR expires_at > ?)", banType, normalizedTarget, time.Now()).First(&ban).Error
+	err := db.Where("ban_type = ? AND target = ? AND (expires_at IS NULL OR expires_at > ?)", banType, target, time.Now()).First(&ban).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, nil
 	}

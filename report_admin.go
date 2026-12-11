@@ -123,25 +123,13 @@ func (app *App) reportParticipantPlayers(report *Report, evidence []ReportEviden
 		ids = append(ids, message.ProfileID)
 	}
 	var players []Player
-	if err := app.DB.Preload("User").Where("uuid IN ?", ids).Find(&players).Error; err != nil {
+	query := app.DB.Session(&gorm.Session{SkipHooks: true}).Select("uuid", "name", "user_uuid").
+		Preload("User", func(db *gorm.DB) *gorm.DB { return db.Select("uuid", "is_admin") })
+	if err := query.Where("uuid IN ?", ids).Find(&players).Error; err != nil {
 		return nil, err
 	}
 	sort.Slice(players, func(i, j int) bool { return players[i].Name < players[j].Name })
 	return players, nil
-}
-
-func makeReportBan(banType BanType, target string, reasonID sql.NullInt64, reasonMessage sql.NullString, expiresAt *time.Time) Ban {
-	ban := Ban{ID: uuid.NewString(), Type: banType, Target: target, ReasonID: reasonID, ReasonMessage: reasonMessage}
-	if expiresAt != nil {
-		ban.ExpiresAt = sql.NullTime{Time: expiresAt.UTC(), Valid: true}
-	}
-	return ban
-}
-
-func activeBanExists(tx *gorm.DB, banType BanType, target string) (bool, error) {
-	var count int64
-	err := tx.Model(&Ban{}).Where("ban_type = ? AND target = ? AND (expires_at IS NULL OR expires_at > ?)", banType, target, time.Now()).Count(&count).Error
-	return count > 0, err
 }
 
 func (app *App) actionReport(report *Report, caller *User, request APIReportBanRequest) ([]Ban, error) {
@@ -195,11 +183,11 @@ func (app *App) actionReport(report *Report, caller *User, request APIReportBanR
 			}
 		}
 		for _, userID := range slices.Sorted(maps.Keys(selectedUsers)) {
-			banSpecs = append(banSpecs, makeReportBan(BanTypeUser, userID, reasonID, reasonMessage, request.ExpiresAt))
+			banSpecs = append(banSpecs, newBan(BanTypeUser, userID, reasonID, reasonMessage, request.ExpiresAt))
 		}
 		for _, playerID := range slices.Sorted(maps.Keys(selectedPlayers)) {
 			if _, wholeUserSelected := selectedUsers[selectedPlayers[playerID].UserUUID]; !wholeUserSelected {
-				banSpecs = append(banSpecs, makeReportBan(BanTypePlayer, playerID, reasonID, reasonMessage, request.ExpiresAt))
+				banSpecs = append(banSpecs, newBan(BanTypePlayer, playerID, reasonID, reasonMessage, request.ExpiresAt))
 			}
 		}
 		if len(banSpecs) == 0 {
@@ -213,7 +201,7 @@ func (app *App) actionReport(report *Report, caller *User, request APIReportBanR
 		if err != nil {
 			return nil, err
 		}
-		banSpecs = append(banSpecs, makeReportBan(BanTypeName, target, sql.NullInt64{}, sql.NullString{}, nil))
+		banSpecs = append(banSpecs, newBan(BanTypeName, target, sql.NullInt64{}, sql.NullString{}, nil))
 	case ReportTypeSkin:
 		if request.Texture != "skin" && request.Texture != "cape" && request.Texture != "both" {
 			return nil, NewBadRequestUserError(Tr("Select skin, cape, or both."))
@@ -222,60 +210,58 @@ func (app *App) actionReport(report *Report, caller *User, request APIReportBanR
 			if !report.CapturedSkinHash.Valid {
 				return nil, NewBadRequestUserError(Tr("This report has no local skin snapshot to ban."))
 			}
-			banSpecs = append(banSpecs, makeReportBan(BanTypeSkin, report.CapturedSkinHash.String, sql.NullInt64{}, sql.NullString{}, nil))
+			banSpecs = append(banSpecs, newBan(BanTypeSkin, report.CapturedSkinHash.String, sql.NullInt64{}, sql.NullString{}, nil))
 		}
 		if request.Texture == "cape" || request.Texture == "both" {
 			if !report.CapturedCapeHash.Valid {
 				return nil, NewBadRequestUserError(Tr("This report has no local cape snapshot to ban."))
 			}
-			banSpecs = append(banSpecs, makeReportBan(BanTypeCape, report.CapturedCapeHash.String, sql.NullInt64{}, sql.NullString{}, nil))
+			banSpecs = append(banSpecs, newBan(BanTypeCape, report.CapturedCapeHash.String, sql.NullInt64{}, sql.NullString{}, nil))
 		}
 	default:
 		return nil, NewBadRequestUserError(Tr("Unsupported report type."))
 	}
 
-	if err := app.DeleteExpiredBans(app.DB); err != nil {
+	if err := app.DeleteExpiredBans(); err != nil {
 		return nil, err
 	}
-	created := make([]Ban, 0, len(banSpecs))
 	err := app.DB.Transaction(func(tx *gorm.DB) error {
 		var current Report
-		if err := tx.First(&current, "id = ? AND status = ?", report.ID, ReportStatusOpen).Error; err != nil {
+		if err := tx.Select("id").First(&current, "id = ? AND status = ?", report.ID, ReportStatusOpen).Error; err != nil {
 			return NewBadRequestUserError(Tr("Only open reports can be actioned."))
 		}
 		for i := range banSpecs {
-			ban := banSpecs[i]
+			ban := &banSpecs[i]
 			if ban.Type == BanTypePlayer {
 				player := selectedPlayers[ban.Target]
-				userBanned, err := activeBanExists(tx, BanTypeUser, player.UserUUID)
+				userBan, err := findActiveBan(tx, BanTypeUser, player.UserUUID)
 				if err != nil {
 					return err
 				}
-				if userBanned {
+				if userBan != nil {
 					return NewBadRequestUserError(Tr("A selected report target is already banned."))
 				}
 			}
-			alreadyBanned, err := activeBanExists(tx, ban.Type, ban.Target)
+			existingBan, err := findActiveBan(tx, ban.Type, ban.Target)
 			if err != nil {
 				return err
 			}
-			if alreadyBanned {
+			if existingBan != nil {
 				return NewBadRequestUserError(Tr("A selected report target is already banned."))
 			}
-			if err := tx.Create(&ban).Error; err != nil {
+			if err := tx.Create(ban).Error; err != nil {
 				if IsErrorUniqueFailed(err) {
 					return NewBadRequestUserError(Tr("A selected report target is already banned."))
 				}
 				return err
 			}
-			if err := applyBanToPlayers(tx, &ban); err != nil {
+			if _, err := applyBanToPlayers(tx, ban); err != nil {
 				return err
 			}
-			created = append(created, ban)
 		}
-		banIDs := make([]string, len(created))
-		for i := range created {
-			banIDs[i] = created[i].ID
+		banIDs := make([]string, len(banSpecs))
+		for i := range banSpecs {
+			banIDs[i] = banSpecs[i].ID
 		}
 		resolution, err := json.Marshal(reportResolutionRecord{BanIDs: banIDs})
 		if err != nil {
@@ -290,10 +276,10 @@ func (app *App) actionReport(report *Report, caller *User, request APIReportBanR
 	if err != nil {
 		return nil, err
 	}
-	for _, ban := range created {
-		_ = app.deleteBannedTexture(&ban)
+	for i := range banSpecs {
+		_ = app.deleteBannedTexture(&banSpecs[i])
 	}
-	return created, nil
+	return banSpecs, nil
 }
 
 func (app *App) dismissReport(report *Report, caller *User) error {
@@ -314,8 +300,15 @@ func (app *App) dismissReport(report *Report, caller *User) error {
 	return nil
 }
 
+func (app *App) deleteReport(report *Report) error {
+	if report.Status != ReportStatusArchived {
+		return NewBadRequestUserError(Tr("Only archived reports can be deleted."))
+	}
+	return app.DB.Delete(report).Error
+}
+
 func (app *App) reportsWithFilters(status, reportType string) ([]Report, error) {
-	query := app.DB.Order("created_at DESC")
+	query := app.DB.Omit("Payload", "EvidenceJSON", "CapturedSkinData", "CapturedCapeData").Order("created_at DESC")
 	if status = strings.ToUpper(status); status != "" {
 		if status != string(ReportStatusOpen) && status != string(ReportStatusArchived) {
 			return nil, NewBadRequestUserError(Tr("Invalid report status."))
@@ -487,10 +480,7 @@ func (app *App) APIActionReport() func(c *echo.Context) error {
 //	@Router			/drasl/api/v3/reports/{id} [delete]
 func (app *App) APIDeleteReport() func(c *echo.Context) error {
 	return app.withReport(func(c *echo.Context, report *Report) error {
-		if report.Status != ReportStatusArchived {
-			return NewBadRequestUserError(Tr("Only archived reports can be deleted."))
-		}
-		if err := app.DB.Delete(report).Error; err != nil {
+		if err := app.deleteReport(report); err != nil {
 			return err
 		}
 		return c.NoContent(http.StatusNoContent)

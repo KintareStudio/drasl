@@ -1,6 +1,7 @@
 package main
 
 import (
+	"database/sql"
 	"net/http"
 	"strings"
 
@@ -28,8 +29,10 @@ type webReportMessage struct {
 
 type reportsContext struct {
 	baseContext
-	User    *User
-	Reports []webReportSummary
+	User       *User
+	Reports    []webReportSummary
+	Status     string
+	ReportType string
 }
 
 type reportContext struct {
@@ -59,6 +62,14 @@ func reportedProfileName(report *Report, names map[string]string) string {
 	return reportPlayerName(names, report.ReportedPlayerUUID)
 }
 
+func (app *App) reportTargetBanned(banType BanType, target sql.NullString) (bool, error) {
+	if !target.Valid {
+		return false, nil
+	}
+	ban, err := app.ActiveBan(banType, target.String)
+	return ban != nil, err
+}
+
 // GET /web/admin/reports
 func FrontReports(app *App) func(c *echo.Context) error {
 	return func(c *echo.Context) error {
@@ -84,8 +95,8 @@ func FrontReports(app *App) func(c *echo.Context) error {
 		}
 		reportedNames := make(map[string]string, len(reportedIDs))
 		if len(reportedIDs) > 0 {
-			var players []Player
-			if err := app.DB.Where("uuid IN ?", reportedIDs).Find(&players).Error; err != nil {
+			var players []struct{ UUID, Name string }
+			if err := app.DB.Model(&Player{}).Select("uuid", "name").Where("uuid IN ?", reportedIDs).Scan(&players).Error; err != nil {
 				return err
 			}
 			for i := range players {
@@ -98,6 +109,7 @@ func FrontReports(app *App) func(c *echo.Context) error {
 		}
 		return c.Render(http.StatusOK, "reports", reportsContext{
 			baseContext: app.NewBaseContext(c), User: c.Get(CONTEXT_KEY_USER).(*User), Reports: items,
+			Status: status, ReportType: reportType,
 		})
 	}
 }
@@ -132,44 +144,31 @@ func FrontReport(app *App) func(c *echo.Context) error {
 				PlayerBanActive: playerBan != nil, UserBanActive: userBan != nil,
 				Disabled: players[i].User.IsAdmin || userBan != nil,
 			}
-			if !participants[i].Disabled {
-				actionAvailable = true
-			}
+			actionAvailable = actionAvailable || !participants[i].Disabled
 		}
 		messages := make([]webReportMessage, len(evidence))
 		for i := range evidence {
 			messages[i] = webReportMessage{ReportEvidenceMessage: evidence[i], PlayerName: reportPlayerName(playerNames, evidence[i].ProfileID)}
 		}
-		if report.CapturedName.Valid {
-			active, err := app.ActiveBan(BanTypeName, report.CapturedName.String)
-			if err != nil {
-				return err
-			}
-			if report.Type == ReportTypeUsername {
-				actionAvailable = active == nil
-			}
+		nameBanActive, err := app.reportTargetBanned(BanTypeName, report.CapturedName)
+		if err != nil {
+			return err
 		}
-		skinBanActive := false
-		if report.CapturedSkinHash.Valid {
-			active, err := app.ActiveBan(BanTypeSkin, report.CapturedSkinHash.String)
-			if err != nil {
-				return err
-			}
-			skinBanActive = active != nil
-			if report.Type == ReportTypeSkin && !skinBanActive {
-				actionAvailable = true
-			}
+		skinBanActive, err := app.reportTargetBanned(BanTypeSkin, report.CapturedSkinHash)
+		if err != nil {
+			return err
 		}
-		capeBanActive := false
-		if report.CapturedCapeHash.Valid {
-			active, err := app.ActiveBan(BanTypeCape, report.CapturedCapeHash.String)
-			if err != nil {
-				return err
+		capeBanActive, err := app.reportTargetBanned(BanTypeCape, report.CapturedCapeHash)
+		if err != nil {
+			return err
+		}
+		switch report.Type {
+		case ReportTypeUsername:
+			if report.CapturedName.Valid {
+				actionAvailable = !nameBanActive
 			}
-			capeBanActive = active != nil
-			if report.Type == ReportTypeSkin && !capeBanActive {
-				actionAvailable = true
-			}
+		case ReportTypeSkin:
+			actionAvailable = actionAvailable || (report.CapturedSkinHash.Valid && !skinBanActive) || (report.CapturedCapeHash.Valid && !capeBanActive)
 		}
 		return c.Render(http.StatusOK, "report", reportContext{
 			baseContext: app.NewBaseContext(c), User: c.Get(CONTEXT_KEY_USER).(*User), Report: *report,
@@ -180,30 +179,31 @@ func FrontReport(app *App) func(c *echo.Context) error {
 	})
 }
 
-func FrontDismissReport(app *App) func(c *echo.Context) error {
+func (app *App) frontReportAction(success Translatable, destination string, action func(*echo.Context, *Report) error) echo.HandlerFunc {
+	handle := app.withReport(action)
 	return func(c *echo.Context) error {
-		returnURL := getReturnURL(app, c)
-		report, err := app.findReportByID(c.Param("id"))
-		if err != nil {
+		returnURL := destination
+		if returnURL == "" {
+			returnURL = getReturnURL(app, c)
+		}
+		if err := handle(c); err != nil {
 			return wrapWebError(returnURL, err)
 		}
-		if err := app.dismissReport(report, c.Get(CONTEXT_KEY_USER).(*User)); err != nil {
-			return wrapWebError(returnURL, err)
-		}
-		app.setSuccessMessage(c, Tr("Report dismissed."))
+		app.setSuccessMessage(c, success)
 		return c.Redirect(http.StatusSeeOther, returnURL)
 	}
 }
 
+func FrontDismissReport(app *App) func(c *echo.Context) error {
+	return app.frontReportAction(Tr("Report dismissed."), "", func(c *echo.Context, report *Report) error {
+		return app.dismissReport(report, c.Get(CONTEXT_KEY_USER).(*User))
+	})
+}
+
 func FrontActionReport(app *App) func(c *echo.Context) error {
-	return func(c *echo.Context) error {
-		returnURL := getReturnURL(app, c)
-		report, err := app.findReportByID(c.Param("id"))
-		if err != nil {
-			return wrapWebError(returnURL, err)
-		}
+	return app.frontReportAction(Tr("Report action applied."), "", func(c *echo.Context, report *Report) error {
 		if err := c.Request().ParseForm(); err != nil {
-			return NewWebError(returnURL, Tr("Invalid report action."))
+			return NewBadRequestUserError(Tr("Invalid report action."))
 		}
 		request := APIReportBanRequest{
 			Texture: c.FormValue("texture"),
@@ -212,46 +212,33 @@ func FrontActionReport(app *App) func(c *echo.Context) error {
 			if rawTarget == "" {
 				continue
 			}
-			parts := strings.SplitN(rawTarget, ":", 2)
-			if len(parts) != 2 {
-				return NewWebError(returnURL, Tr("Invalid report ban target."))
+			scope, playerUUID, ok := strings.Cut(rawTarget, ":")
+			if !ok {
+				return NewBadRequestUserError(Tr("Invalid report ban target."))
 			}
 			request.Targets = append(request.Targets, APIReportBanTarget{
-				Scope: BanType(parts[0]), PlayerUUID: parts[1],
+				Scope: BanType(scope), PlayerUUID: playerUUID,
 			})
 		}
 		if report.Type == ReportTypeChat {
+			var err error
 			request.ReasonID, request.ReasonMessage, err = webBanReason(c)
 			if err != nil {
-				return wrapWebError(returnURL, err)
+				return err
 			}
-			request.ExpiresAt, _, err = webBanExpiration(c, "duration", false)
+			request.ExpiresAt, err = webNewBanExpiration(c)
 			if err != nil {
-				return wrapWebError(returnURL, err)
+				return err
 			}
 		}
-		if _, err := app.actionReport(report, c.Get(CONTEXT_KEY_USER).(*User), request); err != nil {
-			return wrapWebError(returnURL, err)
-		}
-		app.setSuccessMessage(c, Tr("Report action applied."))
-		return c.Redirect(http.StatusSeeOther, returnURL)
-	}
+		_, err := app.actionReport(report, c.Get(CONTEXT_KEY_USER).(*User), request)
+		return err
+	})
 }
 
 func FrontDeleteReport(app *App) func(c *echo.Context) error {
-	return func(c *echo.Context) error {
-		returnURL := app.FrontEndURL + "/web/admin/reports?status=ARCHIVED"
-		report, err := app.findReportByID(c.Param("id"))
-		if err != nil {
-			return wrapWebError(returnURL, err)
-		}
-		if report.Status != ReportStatusArchived {
-			return NewWebError(returnURL, Tr("Only archived reports can be deleted."))
-		}
-		if err := app.DB.Delete(report).Error; err != nil {
-			return err
-		}
-		app.setSuccessMessage(c, Tr("Report deleted."))
-		return c.Redirect(http.StatusSeeOther, returnURL)
-	}
+	destination := app.FrontEndURL + "/web/admin/reports?status=ARCHIVED"
+	return app.frontReportAction(Tr("Report deleted."), destination, func(_ *echo.Context, report *Report) error {
+		return app.deleteReport(report)
+	})
 }

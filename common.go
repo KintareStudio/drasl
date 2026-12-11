@@ -1695,7 +1695,7 @@ func (app *App) RunPeriodicTasks() {
 
 		for range ticker.C {
 			app.cleanupHeartbeatLRU()
-			if err := app.DeleteExpiredBans(app.DB); err != nil {
+			if err := app.DeleteExpiredBans(); err != nil {
 				log.Printf("Failed to remove expired bans: %s", err)
 			}
 			if err := app.cleanupPlayerCertificates(time.Now()); err != nil {

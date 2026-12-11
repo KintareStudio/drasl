@@ -613,7 +613,7 @@ msgstr ""
 
 #: view/admin.tmpl:94
 msgid "Max # players*"
-msgstr "Máx. número de jugadores*"
+msgstr "Límite de jugadores*"
 
 #: view/user.tmpl:252
 msgid "Max number of players"
@@ -1576,20 +1576,23 @@ msgstr "Nombres"
 msgid "No"
 msgstr "No"
 
-msgid "No cape bans."
-msgstr "No hay capas baneadas."
+msgid "No active bans."
+msgstr "No hay baneos activos."
+
+msgid "Actions"
+msgstr "Acciones"
+
+msgid "Admin role"
+msgstr "Rol de admin"
+
+msgid "Account disabled"
+msgstr "Sin acceso"
+
+msgid "Resolution"
+msgstr "Resolución"
 
 msgid "No local user or player has that UUID."
 msgstr "No hay ningún usuario ni jugador local con ese UUID."
-
-msgid "No name bans."
-msgstr "No hay nombres baneados."
-
-msgid "No skin bans."
-msgstr "No hay skins baneadas."
-
-msgid "No user or player bans."
-msgstr "No hay usuarios ni jugadores baneados."
 
 msgid "Nudity or pornography"
 msgstr "Desnudez o pornografía"

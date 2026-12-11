@@ -1,6 +1,7 @@
 {{ template "layout" . }}
 
 {{ define "title" }}{{ call .T "%s's Account" .TargetUser.Username }}{{ end }}
+{{ define "body-class" }}profile-page{{ end }}
 
 {{ define "content" }}
 
@@ -18,17 +19,14 @@
           {{ end }}
         </select>
       </label>
-      <button id="user-ban-button" type="button" {{ if .TargetUserBanActive }}disabled{{ end }} onclick="const selected = document.getElementById('user-ban-target').selectedOptions[0]; openBanDialog('IDENTITY', selected.value)">{{ call .T "Ban…" }}</button>
+      <button id="user-ban-button" class="moderation-danger" type="button" {{ if .TargetUserBanActive }}disabled{{ end }} onclick="openBanDialog('IDENTITY', userBanTarget.value)">{{ call .T "Ban…" }}</button>
     </div>
     <script>
       const userBanTarget = document.getElementById("user-ban-target");
       const userBanButton = document.getElementById("user-ban-button");
-      function updateUserBanButton() {
-        const selected = userBanTarget.selectedOptions[0];
-        userBanButton.disabled = !selected || selected.disabled;
-      }
-      userBanTarget.addEventListener("change", updateUserBanButton);
-      updateUserBanButton();
+      const syncBanButton = () => userBanButton.disabled = userBanTarget.selectedOptions[0]?.disabled ?? true;
+      userBanTarget.addEventListener("change", syncBanButton);
+      syncBanButton();
     </script>
     {{ template "ban-create-dialog" . }}
   {{ end }}

@@ -201,6 +201,115 @@ dialog::backdrop {
   overflow-wrap: anywhere;
 }
 
+.moderation-table {
+  overflow-x: auto;
+}
+
+.moderation-table table {
+  min-width: 36em;
+}
+
+.moderation-table th {
+  text-align: left;
+}
+
+.moderation-table th:last-child {
+  text-align: right;
+}
+
+.moderation-table tbody :is(th, td) {
+  padding: 0.55em 0.75em 0.55em 0;
+  border-top: 1px solid var(--accent-darker);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.moderation-table small {
+  display: block;
+}
+
+.moderation-table .dialog-actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.admin-users-table table {
+  min-width: 46em;
+  table-layout: fixed;
+}
+
+.admin-users-table thead {
+  white-space: normal;
+}
+
+.admin-users-table thead th {
+  padding: 0 0.6em 0.5em 0;
+  vertical-align: bottom;
+}
+
+.admin-users-table thead th:nth-child(1) { width: 24%; }
+.admin-users-table thead th:nth-child(2) { width: 20%; }
+.admin-users-table thead th:nth-child(3) { width: 14%; }
+.admin-users-table thead th:nth-child(4) { width: 9%; }
+.admin-users-table thead th:nth-child(5) { width: 8.5%; }
+.admin-users-table thead th:nth-child(6) { width: 10%; }
+
+.admin-users-table tbody :is(th, td) {
+  vertical-align: middle;
+}
+
+.admin-users-table :is(th, td):nth-child(n + 3):not(:last-child) {
+  text-align: center;
+}
+
+.admin-users-table td:last-child {
+  white-space: nowrap;
+}
+
+.admin-user-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: normal;
+}
+
+.admin-user-name .list-profile-picture {
+  flex-shrink: 0;
+}
+
+.moderation-form :is(fieldset, label, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.moderation-form label:not([hidden]) {
+  display: block;
+  margin-bottom: 0.65em;
+}
+
+.moderation-form label :is(input, select, textarea) {
+  display: block;
+  max-width: 100%;
+}
+
+.report-texture-preview {
+  min-height: 300px;
+  text-align: center;
+}
+
+.report-texture-preview img {
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 600px) {
+  :is(.moderation-page, .profile-page) .header-nav {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}
+
 @media (max-width: 600px) {
   input:not([type]):not([hidden]),
   input[type="text"]:not([hidden]),

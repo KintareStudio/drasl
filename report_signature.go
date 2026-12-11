@@ -177,38 +177,36 @@ func buildModernSignedPayload(message *modernReportMessage) ([]byte, error) {
 	return payload.Bytes(), nil
 }
 
-func verifyWithCertificates(candidates []reportCertificateCandidate, payload, signature []byte) (string, bool) {
+func (result *ReportEvidenceMessage) verifySignature(candidates []reportCertificateCandidate, payload, signature []byte) {
 	digest := sha256.Sum256(payload)
 	for i := range candidates {
 		if rsa.VerifyPKCS1v15(candidates[i].Key, crypto.SHA256, digest[:], signature) == nil {
-			return candidates[i].Fingerprint, true
+			result.Status, result.Certificate = reportMessageVerified, candidates[i].Fingerprint
+			return
 		}
 	}
-	return "", false
+	result.Status, result.Problem = reportMessageInvalidSignature, "signature verification failed"
 }
 
-func verifyModernMessage(app *App, message *modernReportMessage) ReportEvidenceMessage {
+func (result *ReportEvidenceMessage) decodeSignature() []byte {
+	signature, err := decodeReportSignature(result.Signature)
+	if err != nil {
+		result.Status, result.Problem = reportMessageInvalidSignature, err.Error()
+		if result.Signature == "" {
+			result.Status = reportMessageMissingSignature
+		}
+	}
+	return signature
+}
+
+func verifyModernMessage(app *App, author string, message *modernReportMessage) ReportEvidenceMessage {
 	result := ReportEvidenceMessage{
-		ProfileID: message.ProfileID, SessionID: message.SessionID, Index: message.Index,
+		ProfileID: author, SessionID: message.SessionID, Index: message.Index,
 		Timestamp: message.Timestamp.UTC().Format(time.RFC3339Nano), Message: message.Message,
 		Signature: message.Signature, LastSeen: message.LastSeen, MessageReported: message.MessageReported,
 	}
-	parsedID, err := ParseUUID(message.ProfileID)
-	if err != nil {
-		result.Status, result.Problem = reportMessageInvalidSignature, "invalid author UUID"
-		return result
-	}
-	result.ProfileID = parsedID
-	if _, err := ParseUUID(message.SessionID); err != nil || message.Timestamp.IsZero() {
-		result.Status, result.Problem = reportMessageInvalidSignature, "invalid session or timestamp"
-		return result
-	}
-	signature, err := decodeReportSignature(message.Signature)
-	if err != nil {
-		result.Status, result.Problem = reportMessageInvalidSignature, err.Error()
-		if message.Signature == "" {
-			result.Status = reportMessageMissingSignature
-		}
+	signature := result.decodeSignature()
+	if signature == nil {
 		return result
 	}
 	payload, err := buildModernSignedPayload(message)
@@ -216,7 +214,7 @@ func verifyModernMessage(app *App, message *modernReportMessage) ReportEvidenceM
 		result.Status, result.Problem = reportMessageInvalidSignature, err.Error()
 		return result
 	}
-	candidates, err := reportCertificateCandidates(app, parsedID, message.Timestamp)
+	candidates, err := reportCertificateCandidates(app, author, message.Timestamp)
 	if err != nil {
 		result.Status, result.Problem = reportMessageUnknownCertificate, "certificate lookup failed"
 		return result
@@ -225,11 +223,7 @@ func verifyModernMessage(app *App, message *modernReportMessage) ReportEvidenceM
 		result.Status, result.Problem = reportMessageUnknownCertificate, "no trusted certificate covers this message"
 		return result
 	}
-	if fingerprint, ok := verifyWithCertificates(candidates, payload, signature); ok {
-		result.Status, result.Certificate = reportMessageVerified, fingerprint
-	} else {
-		result.Status, result.Problem = reportMessageInvalidSignature, "signature verification failed"
-	}
+	result.verifySignature(candidates, payload, signature)
 	return result
 }
 
@@ -295,28 +289,18 @@ func buildLegacySignedPayload(message *legacyReportMessage, bodyHash []byte) ([]
 	return payload.Bytes(), nil
 }
 
-func verifyLegacyMessage(app *App, message *legacyReportMessage) ReportEvidenceMessage {
+func verifyLegacyMessage(app *App, author string, message *legacyReportMessage) ReportEvidenceMessage {
 	lastSeen := make([]string, 0, len(message.Body.LastSeenSignatures))
 	for _, seen := range message.Body.LastSeenSignatures {
 		lastSeen = append(lastSeen, seen.Signature)
 	}
 	result := ReportEvidenceMessage{
-		ProfileID: message.Header.ProfileID, Timestamp: message.Body.Timestamp.UTC().Format(time.RFC3339Nano),
+		ProfileID: author, Timestamp: message.Body.Timestamp.UTC().Format(time.RFC3339Nano),
 		Message: message.Body.Message.Plain, Signature: message.Header.Signature,
 		LastSeen: lastSeen, MessageReported: message.MessageReported,
 	}
-	parsedID, err := ParseUUID(message.Header.ProfileID)
-	if err != nil || message.Body.Timestamp.IsZero() {
-		result.Status, result.Problem = reportMessageInvalidSignature, "invalid author UUID or timestamp"
-		return result
-	}
-	result.ProfileID = parsedID
-	signature, err := decodeReportSignature(message.Header.Signature)
-	if err != nil {
-		result.Status, result.Problem = reportMessageInvalidSignature, err.Error()
-		if message.Header.Signature == "" {
-			result.Status = reportMessageMissingSignature
-		}
+	signature := result.decodeSignature()
+	if signature == nil {
 		return result
 	}
 	bodyHash, err := buildLegacyBodyHash(message)
@@ -334,16 +318,12 @@ func verifyLegacyMessage(app *App, message *legacyReportMessage) ReportEvidenceM
 		result.Status, result.Problem = reportMessageInvalidSignature, err.Error()
 		return result
 	}
-	candidates, err := reportCertificateCandidates(app, parsedID, message.Body.Timestamp)
+	candidates, err := reportCertificateCandidates(app, author, message.Body.Timestamp)
 	if err != nil || len(candidates) == 0 {
 		result.Status, result.Problem = reportMessageUnknownCertificate, "no certificate covers this message"
 		return result
 	}
-	if fingerprint, ok := verifyWithCertificates(candidates, payload, signature); ok {
-		result.Status, result.Certificate = reportMessageVerified, fingerprint
-	} else {
-		result.Status, result.Problem = reportMessageInvalidSignature, "signature verification failed"
-	}
+	result.verifySignature(candidates, payload, signature)
 	return result
 }
 

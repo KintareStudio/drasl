@@ -1,6 +1,7 @@
 {{ template "layout" . }}
 
 {{ define "title" }}{{ .Player.Name }}{{ end }}
+{{ define "body-class" }}profile-page{{ end }}
 
 {{ define "head" }}
   <link rel="stylesheet" href="{{ .App.PublicURL }}/skin-viewer.css" />

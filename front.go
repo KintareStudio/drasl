@@ -57,12 +57,15 @@ type webImportExistingPlayerServer struct {
 }
 
 type webBan struct {
-	Ban           Ban
-	DisplayTarget string
-	TargetURL     string
-	ReasonLabel   string
-	App           *App
-	T             func(string, ...any) string
+	Ban
+	IdentityName  *string
+	DisplayTarget string `gorm:"-"`
+	TargetURL     string `gorm:"-"`
+	ReasonLabel   string `gorm:"-"`
+}
+
+func (b webBan) Editable() bool {
+	return b.Ban.Type == BanTypeUser || b.Ban.Type == BanTypePlayer
 }
 
 type banReasonFieldsContext struct {
@@ -77,11 +80,8 @@ func banReasonFields(t func(string, ...any) string, report bool) banReasonFields
 
 type bansContext struct {
 	baseContext
-	User         *User
-	IdentityBans []webBan
-	SkinBans     []webBan
-	CapeBans     []webBan
-	NameBans     []webBan
+	User *User
+	Bans []webBan
 }
 
 // buildWebImportExistingPlayerServers builds the list of fallback servers that allow
@@ -167,6 +167,7 @@ func NewTemplate(app *App) *Template {
 		"InviteURL":         app.InviteURL,
 		"IsDefaultAdmin":    app.IsDefaultAdmin,
 		"BanReasonFields":   banReasonFields,
+		"BanDurations":      func() []banDuration { return banDurations },
 		"ReportReasonLabel": ReportReasonLabel,
 		"ReportStateLabel":  ReportStateLabel,
 	}
@@ -372,6 +373,7 @@ type baseContext struct {
 	T              func(string, ...any) string
 	TN             func(string, string, int, ...any) string
 	URL            string
+	Route          string
 	SuccessMessage string
 	WarningMessage string
 	ErrorMessage   string
@@ -387,6 +389,7 @@ func (app *App) NewBaseContext(c *echo.Context) baseContext {
 		T:              T,
 		TN:             TN,
 		URL:            (*c).Request().URL.RequestURI(),
+		Route:          c.Path(),
 		SuccessMessage: app.lastSuccessMessage(c),
 		WarningMessage: app.lastWarningMessage(c),
 		ErrorMessage:   app.lastErrorMessage(c),
@@ -1020,69 +1023,40 @@ func FrontAdmin(app *App) func(c *echo.Context) error {
 	}
 }
 
-func (app *App) webBanFromBan(ban Ban) (webBan, error) {
-	result := webBan{Ban: ban, DisplayTarget: ban.Target}
-	switch ban.Type {
-	case BanTypeUser:
-		var user User
-		if err := app.DB.First(&user, "uuid = ?", ban.Target).Error; err == nil {
-			result.DisplayTarget = user.Username
-			result.TargetURL = app.FrontEndURL + "/web/user/" + user.UUID
-		} else if !errors.Is(err, gorm.ErrRecordNotFound) {
-			return webBan{}, err
-		}
-	case BanTypePlayer:
-		var player Player
-		if err := app.DB.First(&player, "uuid = ?", ban.Target).Error; err == nil {
-			result.DisplayTarget = player.Name
-			result.TargetURL = app.FrontEndURL + "/web/player/" + player.UUID
-		} else if !errors.Is(err, gorm.ErrRecordNotFound) {
-			return webBan{}, err
-		}
-	}
-	if ban.ReasonID.Valid {
-		if label, ok := MojangBanReasonLabel(int(ban.ReasonID.Int64)); ok {
-			result.ReasonLabel = label
-		} else {
-			result.ReasonLabel = Tr("Custom reason").MsgID
-		}
-	}
-	return result, nil
-}
-
 // GET /web/admin/bans
 func FrontBans(app *App) func(c *echo.Context) error {
 	return func(c *echo.Context) error {
 		user := c.Get(CONTEXT_KEY_USER).(*User)
-		if err := app.DeleteExpiredBans(app.DB); err != nil {
+		query, err := app.activeBansQuery("")
+		if err != nil {
 			return err
 		}
-
-		var bans []Ban
-		if err := app.DB.Order("created_at DESC").Find(&bans).Error; err != nil {
+		var items []webBan
+		if err := query.Select("bans.*, COALESCE(users.username, players.name) AS identity_name").
+			Joins("LEFT JOIN users ON bans.ban_type = ? AND users.uuid = bans.target", BanTypeUser).
+			Joins("LEFT JOIN players ON bans.ban_type = ? AND players.uuid = bans.target", BanTypePlayer).
+			Scan(&items).Error; err != nil {
 			return err
 		}
-
-		context := bansContext{baseContext: app.NewBaseContext(c), User: user}
-		for _, ban := range bans {
-			item, err := app.webBanFromBan(ban)
-			if err != nil {
-				return err
+		for i := range items {
+			item := &items[i]
+			item.DisplayTarget = orElse(item.IdentityName, item.Target)
+			if item.IdentityName != nil {
+				page := "user"
+				if item.Type == BanTypePlayer {
+					page = "player"
+				}
+				item.TargetURL = app.FrontEndURL + "/web/" + page + "/" + item.Target
 			}
-			item.App = app
-			item.T = context.T
-			switch ban.Type {
-			case BanTypeUser, BanTypePlayer:
-				context.IdentityBans = append(context.IdentityBans, item)
-			case BanTypeSkin:
-				context.SkinBans = append(context.SkinBans, item)
-			case BanTypeCape:
-				context.CapeBans = append(context.CapeBans, item)
-			case BanTypeName:
-				context.NameBans = append(context.NameBans, item)
+			if item.ReasonID.Valid {
+				label, known := MojangBanReasonLabel(int(item.ReasonID.Int64))
+				if !known {
+					label = Tr("Custom reason").MsgID
+				}
+				item.ReasonLabel = label
 			}
 		}
-		return c.Render(http.StatusOK, "bans", context)
+		return c.Render(http.StatusOK, "bans", bansContext{baseContext: app.NewBaseContext(c), User: user, Bans: items})
 	}
 }
 
@@ -1107,39 +1081,54 @@ func webBanReason(c *echo.Context) (*int, *string, error) {
 	return &id, nilIfEmpty(message), nil
 }
 
-func webBanExpiration(c *echo.Context, field string, allowKeep bool) (*time.Time, *sql.NullTime, error) {
-	duration := c.FormValue(field)
+type banDuration struct {
+	Value string
+	Label string
+	Span  time.Duration
+}
+
+var banDurations = []banDuration{
+	{"1h", Tr("1 hour").MsgID, time.Hour},
+	{"6h", Tr("6 hours").MsgID, 6 * time.Hour},
+	{"1d", Tr("1 day").MsgID, 24 * time.Hour},
+	{"3d", Tr("3 days").MsgID, 3 * 24 * time.Hour},
+	{"1w", Tr("1 week").MsgID, 7 * 24 * time.Hour},
+	{"2w", Tr("2 weeks").MsgID, 14 * 24 * time.Hour},
+	{"1mo", Tr("1 month").MsgID, 30 * 24 * time.Hour},
+	{"3mo", Tr("3 months").MsgID, 90 * 24 * time.Hour},
+	{"6mo", Tr("6 months").MsgID, 180 * 24 * time.Hour},
+	{"1y", Tr("1 year").MsgID, 365 * 24 * time.Hour},
+}
+
+func webBanExpiration(c *echo.Context, allowKeep bool) (*sql.NullTime, error) {
+	duration := c.FormValue("duration")
 	if allowKeep && (duration == "" || duration == "keep") {
-		return nil, nil, nil
+		return nil, nil
 	}
 	if duration == "permanent" {
-		return nil, &sql.NullTime{}, nil
+		return &sql.NullTime{}, nil
 	}
-	durations := map[string]time.Duration{
-		"1h":  time.Hour,
-		"6h":  6 * time.Hour,
-		"1d":  24 * time.Hour,
-		"3d":  3 * 24 * time.Hour,
-		"1w":  7 * 24 * time.Hour,
-		"2w":  14 * 24 * time.Hour,
-		"1mo": 30 * 24 * time.Hour,
-		"3mo": 90 * 24 * time.Hour,
-		"6mo": 180 * 24 * time.Hour,
-		"1y":  365 * 24 * time.Hour,
-	}
-	if parsedDuration, ok := durations[duration]; ok {
-		expiresAt := time.Now().Add(parsedDuration)
-		return &expiresAt, &sql.NullTime{Time: expiresAt, Valid: true}, nil
+	for _, option := range banDurations {
+		if duration == option.Value {
+			return &sql.NullTime{Time: time.Now().Add(option.Span), Valid: true}, nil
+		}
 	}
 	if duration == "custom" {
-		customValue := c.FormValue(field + "Custom")
-		expiresAt, err := time.ParseInLocation("2006-01-02T15:04", customValue, time.Local)
+		expiresAt, err := time.ParseInLocation("2006-01-02T15:04", c.FormValue("durationCustom"), time.Local)
 		if err != nil || !expiresAt.After(time.Now()) {
-			return nil, nil, NewBadRequestUserError(Tr("The custom expiration must be a future date and time."))
+			return nil, NewBadRequestUserError(Tr("The custom expiration must be a future date and time."))
 		}
-		return &expiresAt, &sql.NullTime{Time: expiresAt, Valid: true}, nil
+		return &sql.NullTime{Time: expiresAt, Valid: true}, nil
 	}
-	return nil, nil, NewBadRequestUserError(Tr("Invalid ban duration."))
+	return nil, NewBadRequestUserError(Tr("Invalid ban duration."))
+}
+
+func webNewBanExpiration(c *echo.Context) (*time.Time, error) {
+	expiration, err := webBanExpiration(c, false)
+	if err != nil || !expiration.Valid {
+		return nil, err
+	}
+	return &expiration.Time, nil
 }
 
 func webIdentityBanType(app *App, target string) (BanType, string, error) {
@@ -1147,24 +1136,21 @@ func webIdentityBanType(app *App, target string) (BanType, string, error) {
 	if err != nil {
 		return "", "", NewBadRequestUserError(Tr("Invalid ban target UUID."))
 	}
-	var userCount, playerCount int64
-	if err := app.DB.Model(&User{}).Where("uuid = ?", targetUUID).Count(&userCount).Error; err != nil {
+	var userExists, playerExists bool
+	if err := app.DB.Raw("SELECT EXISTS(SELECT 1 FROM users WHERE uuid = ?), EXISTS(SELECT 1 FROM players WHERE uuid = ?)", targetUUID, targetUUID).
+		Row().Scan(&userExists, &playerExists); err != nil {
 		return "", "", err
 	}
-	if err := app.DB.Model(&Player{}).Where("uuid = ?", targetUUID).Count(&playerCount).Error; err != nil {
-		return "", "", err
-	}
-
-	if userCount == 1 && playerCount == 0 {
-		return BanTypeUser, targetUUID, nil
-	}
-	if userCount == 0 && playerCount == 1 {
-		return BanTypePlayer, targetUUID, nil
-	}
-	if userCount == 1 && playerCount == 1 {
+	switch {
+	case userExists && playerExists:
 		return "", "", NewBadRequestUserError(Tr("That UUID belongs to both a user and a player."))
+	case userExists:
+		return BanTypeUser, targetUUID, nil
+	case playerExists:
+		return BanTypePlayer, targetUUID, nil
+	default:
+		return "", "", NewBadRequestUserError(Tr("No local user or player has that UUID."))
 	}
-	return "", "", NewBadRequestUserError(Tr("No local user or player has that UUID."))
 }
 
 // POST /web/admin/bans/create
@@ -1190,16 +1176,12 @@ func FrontCreateBan(app *App) func(c *echo.Context) error {
 			if err != nil {
 				return wrapWebError(returnURL, err)
 			}
-			expiresAt, _, err = webBanExpiration(c, "duration", false)
+			expiresAt, err = webNewBanExpiration(c)
 			if err != nil {
 				return wrapWebError(returnURL, err)
 			}
-		case "NAME":
-			banType = BanTypeName
-		case "SKIN":
-			banType = BanTypeSkin
-		case "CAPE":
-			banType = BanTypeCape
+		case string(BanTypeName), string(BanTypeSkin), string(BanTypeCape):
+			banType = BanType(category)
 		default:
 			return NewWebError(returnURL, Tr("Invalid ban category."))
 		}
@@ -1227,7 +1209,7 @@ func FrontUpdateBan(app *App) func(c *echo.Context) error {
 		if ban.Type == BanTypeUser || ban.Type == BanTypePlayer {
 			message := c.FormValue("reasonMessage")
 			reasonMessage = &message
-			_, expiresAt, err = webBanExpiration(c, "duration", true)
+			expiresAt, err = webBanExpiration(c, true)
 			if err != nil {
 				return wrapWebError(returnURL, err)
 			}
